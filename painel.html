@@ -28,6 +28,7 @@
     <button type="button" id="bAgenda" class="ativa">📅 Agenda</button>
     <button type="button" id="bTabela">🗂️ Tabela</button>
     <button type="button" id="bNovo">➕ Novo casamento</button>
+    <button type="button" id="bCelebrantes">✝️ Celebrantes</button>
   </div>
   <div id="avisoLinhas" class="alerta atencao" hidden></div>
 
@@ -74,7 +75,7 @@
   <section id="novo" hidden>
     <div class="linha-ajuda no-print"><button type="button" class="btn-ajuda" aria-expanded="false" aria-label="Como cadastrar um casamento">?</button><span>Toque no <strong>?</strong> para ver como cadastrar.</span></div>
     <div class="ajuda-texto no-print" hidden>
-      <p><strong>1. Data e local:</strong> escolha o dia, o horário, o local e o celebrante. O painel confere sozinho:</p>
+      <p><strong>1. Data e local:</strong> escolha o dia, o horário, o local e o celebrante (os nomes vêm da aba <em>✝️ Celebrantes</em>). O painel confere sozinho:</p>
       <p>⛔ <strong>não deixa salvar</strong> se a data já passou ou se há outro casamento no mesmo local com menos de 1h30 de diferença;</p>
       <p>⚠️ <strong>só avisa</strong> se for perto do horário de missa, se faltarem menos de 6 meses (prazo dos documentos) ou menos de 1 ano (Curso de Noivos).</p>
       <p><strong>2. Noivos:</strong> os dois nomes são obrigatórios; o WhatsApp é opcional.</p>
@@ -91,7 +92,7 @@
           <label>Dia *<input type="date" name="data" required></label>
           <label>Horário *<input type="time" name="hora" required></label>
           <label>Local *<select name="local" required></select></label>
-          <label>Celebrante<select name="celebrante"></select></label>
+          <label>Celebrante<select name="celebrante"></select><span class="sub" id="telCelebrante"></span></label>
         </div>
         <div id="conferencia"></div>
       </div>
@@ -116,6 +117,31 @@
       <button type="button" id="btnDesistir" hidden>✖ Cancelar edição</button>
     </form>
   </section>
+
+  <section id="celebrantes" hidden>
+    <div class="linha-ajuda no-print"><button type="button" class="btn-ajuda" aria-expanded="false" aria-label="Como funciona a aba Celebrantes">?</button><span>Toque no <strong>?</strong> para ver como funciona esta aba.</span></div>
+    <div class="ajuda-texto no-print" hidden>
+      <p><strong>O que é esta aba:</strong> os padres e diáconos que celebram, com o WhatsApp de cada um. Cadastre uma vez só.</p>
+      <p><strong>Cadastrar:</strong> escreva o nome como deve sair na tabela, o WhatsApp com DDD e a função. Depois ele aparece para escolher em <em>Novo casamento</em>.</p>
+      <p><strong>Corrigir:</strong> toque em <em>✏️ Editar</em>. Se corrigir o nome, o painel pergunta se troca também nos casamentos já marcados.</p>
+      <p><strong>Mudou o padre?</strong> Não escreva o nome novo por cima do antigo. Cadastre o novo, desmarque <em>Aparece na lista</em> no antigo e troque o celebrante nos casamentos dele.</p>
+      <p><strong>⚠️ sem WhatsApp:</strong> o casamento tem um celebrante que não está nesta lista com número.</p>
+      <p><strong>Cuidado:</strong> o número fica só na planilha privada. Não sai na tabela impressa.</p>
+    </div>
+    <form id="formCeleb">
+      <div class="caixa"><h3>Cadastro de celebrante</h3>
+        <div class="grade">
+          <label>Nome *<input name="nome" required maxlength="80" autocomplete="off" placeholder="Pe. Nome Sobrenome"></label>
+          <label>WhatsApp *<input name="telefone" required maxlength="20" autocomplete="off" inputmode="tel" placeholder="(14) 90000-0000"></label>
+          <label>Função<select name="funcao"></select></label>
+        </div>
+        <div class="checks" id="rotuloAtivo" hidden><label><input type="checkbox" name="ativo"> Aparece na lista de celebrantes</label></div>
+      </div>
+      <button class="principal" type="submit" id="btnSalvarCeleb">💾 Cadastrar celebrante</button>
+      <button type="button" id="btnDesistirCeleb" hidden>✖ Cancelar edição</button>
+    </form>
+    <div class="rolar" style="margin-top:14px"><table><thead><tr><th>Nome</th><th>Função</th><th>WhatsApp</th><th>Na lista</th><th>Casamentos marcados</th><th>Ações</th></tr></thead><tbody id="corpoCeleb"></tbody></table></div>
+  </section>
   </div>
 </main>
 <div id="fundo" class="fundo" hidden><div class="ficha" id="ficha"></div></div>
@@ -128,6 +154,6 @@
       <p><strong>Padrinhos:</strong> no máximo 6 casais de cada lado. Os que não são testemunhas não assinam a ata e ficam nos bancos.</p>
       <p><strong>Depois da cerimônia:</strong> com a situação <em>Realizado</em>, salve e abra a ficha de novo: aparece a certidão de casamento civil, para anexar ao processo religioso.</p>
     </div></template>
-<script src="painel.js?v=1"></script>
+<script src="painel.js?v=2"></script>
 </body>
 </html>

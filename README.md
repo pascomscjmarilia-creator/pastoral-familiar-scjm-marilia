@@ -13,13 +13,14 @@ Painel de casamentos da Pastoral Familiar.
 ## Painel de verdade
 
 - Planilha: `Pastoral_Familiar_Casamentos`, no Drive da paróquia. Ela é privada.
-- Na primeira entrada da conta principal, o painel cria as abas `Casamentos` e `Acesso_Painel`.
+- Na primeira entrada da conta principal, o painel cria as abas `Casamentos`, `Acesso_Painel` e `Celebrantes`.
+- Os padres são cadastrados no painel, na aba **Celebrantes**, com o WhatsApp. Nomes e números ficam só na planilha.
 - Para liberar uma pessoa: compartilhe a planilha com ela como **Editor** e escreva o e-mail na aba `Acesso_Painel`.
 - Para retirar: ponha `Não` na coluna `Ativo` **e** remova o compartilhamento. É o compartilhamento que protege os dados.
 - Não mude os títulos da 1ª linha da aba `Casamentos`: o painel deixa de ler e gravar, para não trocar os dados de coluna.
 - Não há botão de excluir. Para desmarcar, use a situação `Cancelado`.
 - Textos, colunas e listas do painel de verdade ficam no começo do `painel.js`.
-- Ao mudar `painel.js` ou `estilo.css`, aumente o número em `?v=1` no `painel.html`.
+- Ao mudar `painel.js` ou `estilo.css`, aumente o número em `?v=` no `painel.html`.
 
 ## Instruções dentro da página
 
@@ -30,7 +31,6 @@ Cada aba e a ficha têm um **?** que mostra como usar. No modelo, procure no `in
 1. Quem cuida da agenda de casamentos e quais contas Google podem ver e cadastrar.
 2. Confirmar o prazo: 6 meses (documentos) e 1 ano (Curso de Noivos).
 3. Decidir se a taxa do casamento será controlada.
-4. Informar os nomes dos celebrantes.
 
 ## Cuidado com os dados
 

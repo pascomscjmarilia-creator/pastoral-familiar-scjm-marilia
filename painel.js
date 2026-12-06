@@ -1,7 +1,7 @@
 // ============================================================
 // PAINEL DE CASAMENTOS — Pastoral Familiar · Paróquia Sagrado Coração de Jesus (Marília/SP)
 // Lê e grava na planilha privada Pastoral_Familiar_Casamentos, com login do Google.
-// Nomes e telefones dos noivos ficam SÓ na planilha: nunca escreva esses dados neste arquivo.
+// Nomes e telefones (noivos e celebrantes) ficam SÓ na planilha: nunca escreva esses dados neste arquivo.
 // ============================================================
 
 // ===== O QUE PODE SER TROCADO — mude só o texto entre aspas =====
@@ -19,7 +19,8 @@ const COLUNAS_TABELA = [
   ['Situação', 'situacao'],
 ];
 const LOCAIS = ['Igreja Matriz', 'Capela N. S. de Nazaré', 'Comunidade Santo Expedito'];
-const CELEBRANTES = ['A definir', 'Pároco', 'Vigário', 'Diácono', 'Padre convidado'];
+// Os nomes dos padres são cadastrados no próprio painel (aba Celebrantes), não aqui.
+const FUNCOES = ['Pároco', 'Vigário', 'Diácono', 'Padre convidado'];
 const TIPOS = ['Celebração do Matrimônio (sem missa)', 'Missa com Matrimônio'];
 // Documentos: [nome curto gravado na planilha, texto que aparece na ficha]. Não troque o nome curto depois de usado.
 const DOCS = [
@@ -52,10 +53,14 @@ const ABA = 'Casamentos';
 const ABA_ACESSO = 'Acesso_Painel';
 const COLUNAS = ['ID', 'Data', 'Horário', 'Local', 'Celebrante', 'Noivo', 'WhatsApp do noivo', 'Noiva', 'WhatsApp da noiva', 'Tipo', 'Efeito civil', 'Ensaio', 'Situação', 'Documentos entregues', 'Observação', 'Cadastrado por', 'Atualizado em'];
 const COLUNAS_ACESSO = ['E-mail', 'Nome', 'Ativo', 'Observação'];
+const ABA_CELEB = 'Celebrantes';
+const COLUNAS_CELEB = ['Nome', 'WhatsApp', 'Função', 'Ativo'];
+const A_DEFINIR = 'A definir';
 
 let token = null, clienteGoogle = null, usuario = '', dentro = false;
 let lista = [], linhasSemData = 0;
 let editando = null, voltarPara = 'agenda';
+let celebrantes = [], editandoCeleb = null;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
@@ -82,6 +87,14 @@ function lerData(s) {
 const lerHora = s => { const m = String(s || '').match(/(\d{1,2})[:h](\d{2})/); return m ? `${dois(m[1])}:${m[2]}` : ''; };
 const lerEnsaio = s => { const d = lerData(s), h = lerHora(String(s || '').split(/[ T]/)[1] || ''); return d && h ? `${d}T${h}` : ''; };
 const ensaioTexto = v => (v ? `${br(v.slice(0, 10))} ${v.slice(11, 16)}` : '');
+
+// ---------- WhatsApp ----------
+const soNumero = t => String(t || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+const numeroValido = n => /^\d{10,11}$/.test(n);
+const formatarNumero = n => `(${n.slice(0, 2)}) ${n.slice(2, -4)}-${n.slice(-4)}`;
+const acharCelebrante = nome => celebrantes.find(c => semAcento(c.nome) === semAcento(nome));
+const zapDoCelebrante = nome => { const n = soNumero((acharCelebrante(nome) || {}).tel); return numeroValido(n) ? formatarNumero(n) : ''; };
+const faltaZap = nome => !!nome && nome !== A_DEFINIR && !zapDoCelebrante(nome);
 
 // ---------- planilha ----------
 const completar = (l, n) => Array.from({ length: n }, (_, i) => String(l && l[i] != null ? l[i] : ''));
@@ -116,13 +129,13 @@ const falha = aviso => Object.assign(new Error(aviso), { aviso });
 // Cria as abas na primeira entrada da conta de reserva.
 async function prepararPlanilha(podeCriar) {
   const titulos = ((await api('?fields=sheets.properties.title')).sheets || []).map(s => s.properties.title);
-  const faltando = [ABA, ABA_ACESSO].filter(t => !titulos.includes(t));
-  if (faltando.length) {
+  const faltando = [ABA, ABA_ACESSO, ABA_CELEB].filter(t => !titulos.includes(t));
+  if (faltando.length && (podeCriar || faltando.some(t => t !== ABA_CELEB))) {
     if (!podeCriar) throw falha('A planilha ainda não foi preparada. Entre uma vez com a conta principal da paróquia.');
     await api(':batchUpdate', 'POST', { requests: faltando.map(title => ({ addSheet: { properties: { title, gridProperties: { frozenRowCount: 1 } } } })) });
   }
   if (!podeCriar) return;
-  for (const [aba, cab] of [[ABA, COLUNAS], [ABA_ACESSO, COLUNAS_ACESSO]]) {
+  for (const [aba, cab] of [[ABA, COLUNAS], [ABA_ACESSO, COLUNAS_ACESSO], [ABA_CELEB, COLUNAS_CELEB]]) {
     if ((await lerValores(aba + '!1:1')).length) continue;
     await escreverLinha(aba + '!A1', cab);
     if (aba === ABA_ACESSO) await acrescentarLinha(ABA_ACESSO, [usuario, 'Conta principal', 'Sim', 'Criada pelo painel']);
@@ -172,6 +185,25 @@ async function carregar() {
   const todos = valores.slice(1).map((l, i) => paraRegistro(completar(l, COLUNAS.length), i + 2)).filter(r => r.bruto.slice(1).some(v => v.trim()));
   lista = todos.filter(r => r.data);
   linhasSemData = todos.length - lista.length;
+  await carregarCelebrantes();
+}
+
+const SEM_ABA_CELEB = 'A aba "Celebrantes" ainda não está pronta na planilha. Saia e entre uma vez com a conta principal da paróquia.';
+let celebProntos = false;
+async function carregarCelebrantes() {
+  let valores = [];
+  try {
+    valores = await lerValores(ABA_CELEB + '!A:D');
+  } catch (e) {
+    if (e.status !== 400) throw e; // aba ainda não criada
+  }
+  const cab = completar(valores[0], COLUNAS_CELEB.length);
+  if (valores.length && COLUNAS_CELEB.some((c, i) => semAcento(cab[i]) !== semAcento(c))) throw falha('Os títulos das colunas da aba "' + ABA_CELEB + '" foram mudados. Devolva a 1ª linha como estava.');
+  celebProntos = valores.length > 0;
+  celebrantes = valores.slice(1).map((l, i) => {
+    const bruto = completar(l, COLUNAS_CELEB.length), [nome, tel, funcao, ativo] = bruto;
+    return { bruto, linha: i + 2, nome: nome.trim(), tel, funcao, ativo: !/^n(ao)?$/.test(semAcento(ativo)) };
+  }).filter(c => c.nome);
 }
 
 // Só grava por cima se a linha continua igual à que foi aberta (outra pessoa pode ter mexido).
@@ -254,7 +286,7 @@ const ordenar = a => a.slice().sort((x, y) => (x.data + x.hora).localeCompare(y.
 const nomeMes = t => { const m = dia(t).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return m[0].toUpperCase() + m.slice(1); };
 
 function lembrete(x) {
-  const [tel, nome] = [[x.telNoiva, x.noiva], [x.telNoivo, x.noivo]].map(([t, n]) => [String(t || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''), n]).find(([t]) => /^\d{10,11}$/.test(t)) || [];
+  const [tel, nome] = [[x.telNoiva, x.noiva], [x.telNoivo, x.noivo]].map(([t, n]) => [soNumero(t), n]).find(([t]) => numeroValido(t)) || [];
   if (!tel) return '';
   const faltando = docsDe(x).filter(([c]) => !x.docs.includes(c)).map(d => d[1]);
   const texto = `Olá, ${nome}! Aqui é da Pastoral Familiar da Paróquia Sagrado Coração de Jesus. Sobre o casamento de ${br(x.data)} às ${x.hora}: ` + (faltando.length ? 'ainda faltam: ' + faltando.join('; ') + '.' : 'está tudo certo com os documentos.');
@@ -279,13 +311,15 @@ function desenhar() {
     html += `<tr class="${x === proximo ? 'proximo' : ''}">
       <td><strong>${br(x.data)}</strong> ${esc(x.hora)}<span class="sub">${dia(x.data).toLocaleDateString('pt-BR', { weekday: 'long' })}${f > 0 ? ' · faltam ' + f + ' dias' : f === 0 ? ' · HOJE' : ''}</span></td>
       <td>${esc(x.noivo)}<br>${esc(x.noiva)}</td>
-      <td>${esc(x.local)}<span class="sub">${esc(x.celebrante)}</span></td>
+      <td>${esc(x.local)}<span class="sub">${esc(x.celebrante)}${faltaZap(x.celebrante) && f >= 0 && x.sit !== 'Cancelado' ? ' · ⚠️ sem WhatsApp' : ''}</span></td>
       <td><span class="selo ${classeSit(x.sit)}">${x.sit}</span></td>
       <td><div class="barra"><i style="width:${100 * p.ok / p.total}%"></i></div><span class="${atrasado(x) ? 'atraso' : 'sub'}">${p.ok} de ${p.total}${atrasado(x) ? ' ⚠️' : ''}</span></td>
       <td><div class="acoes"><button class="mini" data-ficha="${k}">📋 Ficha</button><button class="mini" data-editar="${k}">✏️ Editar</button>${link ? `<a class="btn mini" href="${esc(link)}" target="_blank" rel="noopener">💬 Lembrar</a>` : ''}</div></td></tr>`;
   }
   $('corpo').innerHTML = html || '<tr><td colspan="6">Nenhum casamento encontrado.</td></tr>';
   desenharTabela();
+  desenharCelebrantes();
+  atualizarListaCelebrantes();
 }
 
 function desenharTabela() {
@@ -311,9 +345,9 @@ function desenharTabela() {
   $('corpoTabela').innerHTML = html || `<tr><td colspan="${n}">Nenhum casamento marcado.</td></tr>`;
 }
 
+const ABAS = [['bAgenda', 'agenda'], ['bTabela', 'tabela'], ['bNovo', 'novo'], ['bCelebrantes', 'celebrantes']];
 function mostrar(qual) {
-  ['agenda', 'tabela', 'novo'].forEach(s => { $(s).hidden = s !== qual; });
-  [['bAgenda', 'agenda'], ['bTabela', 'tabela'], ['bNovo', 'novo']].forEach(([b, s]) => $(b).classList.toggle('ativa', s === qual));
+  ABAS.forEach(([b, s]) => { $(s).hidden = s !== qual; $(b).classList.toggle('ativa', s === qual); });
 }
 
 // ---------- ficha ----------
@@ -323,7 +357,7 @@ function abrirFicha(k) {
   const d = (t, v) => `<div><small>${t}</small>${esc(v) || '—'}</div>`;
   $('ficha').innerHTML = `<h2>${esc(x.noivo)} e ${esc(x.noiva)}</h2>
     ${$('modeloAjudaFicha').innerHTML}
-    <div class="dados">${d('Data e hora', br(x.data) + ' às ' + x.hora)}${d('Local', x.local)}${d('Celebrante', x.celebrante)}${d('Tipo', x.tipo)}${d('Efeito civil', x.civil)}${d('Ensaio', ensaioTexto(x.ensaio))}${d('WhatsApp do noivo', x.telNoivo)}${d('WhatsApp da noiva', x.telNoiva)}${d('Observação', x.obs)}</div>
+    <div class="dados">${d('Data e hora', br(x.data) + ' às ' + x.hora)}${d('Local', x.local)}${d('Celebrante', x.celebrante)}${d('WhatsApp do celebrante', zapDoCelebrante(x.celebrante))}${d('Tipo', x.tipo)}${d('Efeito civil', x.civil)}${d('Ensaio', ensaioTexto(x.ensaio))}${d('WhatsApp do noivo', x.telNoivo)}${d('WhatsApp da noiva', x.telNoiva)}${d('Observação', x.obs)}</div>
     <label>Situação<select id="fichaSit">${SITUACOES.map(s => `<option ${s === x.sit ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
     <h3>Documentos e etapas</h3>
     <div class="checks">${docsDe(x).map(([curto, texto]) => `<label><input type="checkbox" value="${esc(curto)}" ${x.docs.includes(curto) ? 'checked' : ''}> ${esc(texto)}</label>`).join('')}</div>
@@ -378,11 +412,24 @@ function listaNoCampo(sel, itens, atual) {
   opcoes(sel, itens);
   if (atual && !itens.includes(atual)) sel.add(new Option(atual, atual)); // valor antigo ou digitado na planilha
 }
+const nomesCelebrantes = () => [A_DEFINIR, ...celebrantes.filter(c => c.ativo).map(c => c.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'))];
+function mostrarZap() {
+  const nome = f().celebrante.value;
+  $('telCelebrante').textContent = nome === A_DEFINIR ? (celebrantes.length ? '' : 'Cadastre os padres na aba ✝️ Celebrantes.') : faltaZap(nome) ? '⚠️ Sem WhatsApp na aba Celebrantes.' : 'WhatsApp: ' + zapDoCelebrante(nome);
+}
+function atualizarListaCelebrantes() {
+  const atual = f().celebrante.value;
+  listaNoCampo(f().celebrante, nomesCelebrantes(), atual);
+  f().celebrante.value = atual || A_DEFINIR;
+  mostrarZap();
+}
+
 function prepararCampos(x) {
   listaNoCampo(f().local, LOCAIS, x && x.local);
-  listaNoCampo(f().celebrante, CELEBRANTES, x && x.celebrante);
+  listaNoCampo(f().celebrante, nomesCelebrantes(), x && x.celebrante);
   listaNoCampo(f().tipo, TIPOS, x && x.tipo);
   listaNoCampo(f().sit, x ? SITUACOES : SITUACOES.slice(0, 4));
+  mostrarZap();
 }
 function sairDaEdicao() {
   editando = null;
@@ -401,6 +448,8 @@ function editar(k) {
   editando = x;
   prepararCampos(x);
   CAMPOS.forEach(n => { f()[n].value = x[n] || ''; });
+  if (!x.celebrante) f().celebrante.value = A_DEFINIR;
+  mostrarZap();
   $('faixaEdicao').textContent = `✏️ Editando o casamento de ${x.noivo} e ${x.noiva} (${br(x.data)}).`;
   $('faixaEdicao').hidden = $('btnDesistir').hidden = false;
   $('btnSalvar').textContent = '💾 Salvar alterações';
@@ -462,6 +511,73 @@ async function salvarFormulario(ev) {
   }
 }
 
+// ---------- celebrantes ----------
+const formCeleb = () => $('formCeleb');
+function desenharCelebrantes() {
+  const marcados = nome => lista.filter(x => x.sit !== 'Cancelado' && faltam(x.data) >= 0 && semAcento(x.celebrante) === semAcento(nome)).length;
+  $('corpoCeleb').innerHTML = celebrantes.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(c => `<tr>
+    <td>${esc(c.nome)}</td><td>${esc(c.funcao)}</td><td>${esc(zapDoCelebrante(c.nome)) || '⚠️ sem WhatsApp'}</td>
+    <td>${c.ativo ? 'Sim' : 'Não'}</td><td>${marcados(c.nome)}</td>
+    <td><button type="button" class="mini" data-celebrante="${c.linha}">✏️ Editar</button></td></tr>`).join('') || '<tr><td colspan="6">Nenhum celebrante cadastrado.</td></tr>';
+}
+function limparCelebrante() {
+  editandoCeleb = null;
+  formCeleb().reset();
+  $('rotuloAtivo').hidden = $('btnDesistirCeleb').hidden = true;
+  $('btnSalvarCeleb').textContent = '💾 Cadastrar celebrante';
+}
+function editarCelebrante(linha) {
+  const c = celebrantes.find(i => i.linha === linha);
+  if (!c) return;
+  limparCelebrante();
+  editandoCeleb = c;
+  const form = formCeleb();
+  form.nome.value = c.nome;
+  form.telefone.value = c.tel;
+  listaNoCampo(form.funcao, FUNCOES, c.funcao);
+  form.funcao.value = c.funcao || FUNCOES[0];
+  form.ativo.checked = c.ativo;
+  $('rotuloAtivo').hidden = $('btnDesistirCeleb').hidden = false;
+  $('btnSalvarCeleb').textContent = '💾 Salvar alterações';
+  status('');
+  window.scrollTo(0, 0);
+}
+async function salvarCelebrante(ev) {
+  ev.preventDefault();
+  const botao = $('btnSalvarCeleb'), form = formCeleb(), original = editandoCeleb;
+  if (botao.disabled) return;
+  const nome = form.nome.value.trim().replace(/\s+/g, ' '), numero = soNumero(form.telefone.value);
+  if (!nome || semAcento(nome) === semAcento(A_DEFINIR)) { status('Escreva o nome do celebrante.', 'erro'); return; }
+  if (!numeroValido(numero)) { status('Escreva o WhatsApp com o DDD, por exemplo (14) 90000-0000. Nada foi gravado.', 'erro'); return; }
+  const linha = [nome, formatarNumero(numero), form.funcao.value, !original || form.ativo.checked ? 'Sim' : 'Não'];
+  botao.disabled = true;
+  status('Salvando…', 'atencao');
+  try {
+    await carregar();
+    if (!celebProntos) throw falha(SEM_ABA_CELEB);
+    const repetido = celebrantes.find(c => semAcento(c.nome) === semAcento(nome) && !(original && c.linha === original.linha));
+    if (repetido) throw falha('Já existe um celebrante com esse nome. Use o ✏️ Editar da lista.');
+    let aTrocar = [];
+    if (original) {
+      const agoraNaPlanilha = celebrantes.find(c => c.linha === original.linha);
+      if (!agoraNaPlanilha || JSON.stringify(agoraNaPlanilha.bruto) !== JSON.stringify(original.bruto)) throw falha('Outra pessoa mudou este cadastro. Nada foi gravado: toque em 🔄 Atualizar e abra de novo.');
+      if (original.nome !== nome) aTrocar = lista.filter(x => x.celebrante === original.nome && faltam(x.data) >= 0);
+      if (aTrocar.length && !confirm(`Há ${aTrocar.length} casamento(s) marcado(s) com "${original.nome}".\n\nOK: é a mesma pessoa, trocar o nome neles também.\nCancelar: não gravar nada.`)) { status('Nada foi gravado.', 'atencao'); return; }
+      await escreverLinha(`${ABA_CELEB}!A${original.linha}:D${original.linha}`, linha);
+    } else {
+      await acrescentarLinha(ABA_CELEB, linha);
+    }
+    for (const x of aTrocar) await escreverLinha(`${ABA}!E${x.linha}`, [nome]);
+    limparCelebrante();
+    status('✅ Gravado na planilha.');
+    try { await carregar(); desenhar(); } catch (e) { tratarErro(e); }
+  } catch (e) {
+    tratarErro(e);
+  } finally {
+    botao.disabled = false;
+  }
+}
+
 // ---------- início ----------
 function iniciar() {
   $('tituloPainel').textContent = TITULO_PAINEL;
@@ -470,6 +586,7 @@ function iniciar() {
   $('linkPlanilha').href = 'https://docs.google.com/spreadsheets/d/' + CONFIG.SHEET_ID + '/edit';
   opcoes($('fLocal'), LOCAIS);
   opcoes($('fSit'), SITUACOES);
+  opcoes(formCeleb().funcao, FUNCOES);
   prepararCampos(null);
 
   document.addEventListener('click', e => {
@@ -482,12 +599,17 @@ function iniciar() {
     }
     const ficha = e.target.closest('[data-ficha]');
     if (ficha) { status(''); abrirFicha(ficha.dataset.ficha); return; }
+    const celeb = e.target.closest('[data-celebrante]');
+    if (celeb) { editarCelebrante(+celeb.dataset.celebrante); return; }
     const lapis = e.target.closest('[data-editar]');
     if (lapis) editar(lapis.dataset.editar);
   });
-  [['bAgenda', 'agenda'], ['bTabela', 'tabela'], ['bNovo', 'novo']].forEach(([b, s]) => {
-    $(b).onclick = () => { if (editando) sairDaEdicao(); status(''); mostrar(s); };
+  ABAS.forEach(([b, s]) => {
+    $(b).onclick = () => { if (editando) sairDaEdicao(); limparCelebrante(); status(''); mostrar(s); };
   });
+  f().celebrante.addEventListener('change', mostrarZap);
+  formCeleb().onsubmit = salvarCelebrante;
+  $('btnDesistirCeleb').onclick = () => { limparCelebrante(); status(''); };
   ['busca', 'fLocal', 'fSit', 'fPer'].forEach(i => $(i).addEventListener('input', desenhar));
   ['data', 'hora', 'local', 'sit'].forEach(n => f()[n].addEventListener('change', conferir));
   f().onsubmit = salvarFormulario;
