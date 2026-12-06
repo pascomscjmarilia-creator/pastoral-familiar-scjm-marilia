@@ -48,21 +48,30 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--suav
 .ficha{background:#fff;border-radius:12px;max-width:720px;width:100%;padding:18px}
 .ficha h2{margin-top:0}.dados{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 16px;margin-bottom:12px}
 .dados div{font-size:14px}.dados small{display:block;color:var(--suave)}
-@media(max-width:720px){
+.titulo-tabela{text-align:center;color:var(--texto);margin:6px 0 10px;text-transform:uppercase;font-size:16px}
+.rolar{overflow-x:auto}
+table.quadro{border:2px solid #333}
+table.quadro th,table.quadro td{border:1px solid #888}
+table.quadro th{background:#3a3a3a;color:#fff;text-align:center;text-transform:uppercase}
+table.quadro tr.mes td{background:#6a6a6a;color:#fff;text-align:center;text-transform:uppercase}
+table.quadro td.dia{background:#d9d9d9;font-weight:700;text-align:center;font-size:17px}
+table.quadro th,table.quadro td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media screen and (max-width:720px){
  .cartoes{grid-template-columns:repeat(2,1fr)}
- table,tbody,tr,td{display:block;width:100%}thead{display:none}
- tr{border-top:6px solid var(--cinza)}tr.mes{border:0}td{border:0;padding:4px 10px}
+ #agenda table,#agenda tbody,#agenda tr,#agenda td{display:block;width:100%}#agenda thead{display:none}
+ #agenda tr{border-top:6px solid var(--cinza)}#agenda tr.mes{border:0}#agenda td{border:0;padding:4px 10px}
 }
-@media print{.aviso-modelo,header,.abas,.filtros,.acoes,.cartoes,th:last-child,td:last-child{display:none!important}body{background:#fff;font-size:12px}}
+@media print{.aviso-modelo,header,.abas,.filtros,.acoes,.cartoes,#agenda th:last-child,#agenda td:last-child,h2{display:none!important}body{background:#fff;font-size:12px}}
 </style>
 </head>
 <body>
-<div class="aviso-modelo"><strong>MODELO PARA ANÁLISE</strong> — nome da pastoral a confirmar; nomes de pessoas fictícios. Nada é gravado em planilha; ao recarregar a página, tudo volta ao começo.</div>
-<header><img src="brasao.png" alt=""><h1>Pastoral Familiar — Casamentos</h1></header>
+<div class="aviso-modelo"><strong>MODELO PARA ANÁLISE</strong> — <span id="aviso"></span></div>
+<header><img src="brasao.png" alt=""><h1 id="tituloPainel"></h1></header>
 <main>
-  <h2>💍 Casamentos programados</h2>
+  <h2 id="tituloSecao"></h2>
   <div class="abas">
     <button id="bAgenda" class="ativa">📅 Agenda</button>
+    <button id="bTabela">🗂️ Tabela</button>
     <button id="bNovo">➕ Novo casamento</button>
     <button id="bPlanilha">📄 Como fica na planilha</button>
   </div>
@@ -77,6 +86,12 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--suav
       <button onclick="window.print()">🖨️ Imprimir agenda</button>
     </div>
     <table><thead><tr><th>Data e hora</th><th>Noivos</th><th>Local e celebrante</th><th>Situação</th><th>Documentos</th><th>Ações</th></tr></thead><tbody id="corpo"></tbody></table>
+  </section>
+
+  <section id="tabela" hidden>
+    <div class="filtros"><button onclick="window.print()">🖨️ Imprimir tabela</button></div>
+    <h3 class="titulo-tabela" id="tituloTabela"></h3>
+    <div class="rolar"><table class="quadro"><thead><tr id="cabTabela"></tr></thead><tbody id="corpoTabela"></tbody></table></div>
   </section>
 
   <section id="novo" hidden>
@@ -121,28 +136,48 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--suav
 <div id="fundo" class="fundo" hidden><div class="ficha" id="ficha"></div></div>
 
 <script>
+// ===== O QUE PODE SER TROCADO — mude só o texto entre aspas =====
+const TITULO_PAINEL = 'Pastoral Familiar — Casamentos';
+const TITULO_SECAO = '💍 Casamentos programados';
+const TITULO_TABELA = 'Agenda de Casamentos — Pastoral Familiar';
+const AVISO = 'título, colunas e listas ainda podem mudar. Nomes de pessoas fictícios. Nada é gravado em planilha; ao recarregar a página, tudo volta ao começo.';
+// Colunas da aba "Tabela": [nome que aparece, o que mostra]. Pode renomear, mudar a ordem ou apagar a linha.
+const COLUNAS_TABELA = [
+  ['Dia', 'dia'],
+  ['Dia da semana', 'semana'],
+  ['Hora', 'hora'],
+  ['Noivos', 'noivos'],
+  ['Local', 'local'],
+  ['Celebrante', 'celebrante'],
+  ['Situação', 'situacao'],
+];
+// As listas (locais, celebrantes, situações e documentos) vêm logo abaixo.
+// ================================================================
 const HOJE = new Date(2026, 11, 5);
 const LOCAIS = ['Igreja Matriz', 'Capela N. S. de Nazaré', 'Comunidade Santo Expedito'];
 const CELEBRANTES = ['A definir', 'Pároco', 'Vigário', 'Diácono', 'Padre convidado'];
 const SITUACOES = ['Pré-reserva', 'Reservado', 'Documentação', 'Pronto', 'Realizado', 'Cancelado'];
-const DOCS = ['Certidão de batismo atualizada — noivo', 'Certidão de batismo atualizada — noiva', 'RG e CPF dos dois', 'Comprovante de residência', 'Certificado do curso de noivos', 'Entrevista com o padre (processo)', 'Proclamas publicados', 'Certidão do cartório (civil)', 'Nomes dos padrinhos'];
+const DOCS = ['Certidão de nascimento atualizada (fotocópia)', 'Certidão de batismo (emitida até 6 meses antes do casamento)', 'Comprovante do Encontro de Preparação para Noivos', 'Comprovante de residência (fotocópia)', 'Proclamas do civil (fotocópia)', 'Nomes das duas testemunhas que assinam a ata', 'Depois da cerimônia: certidão de casamento civil (fotocópia)'];
+const DEPOIS = DOCS.length - 1; // só é cobrado depois de realizado
 const MISSAS = { 6: ['19:30'], 0: ['10:00', '19:00'] }; // só exemplo para a conferência
 const classe = s => 's-' + s.replace('Pré-reserva', 'Pre').replace('Documentação', 'Documentacao');
 const c = (data, hora, local, noivo, noiva, sit, feitos, extra) => Object.assign({ data, hora, local, noivo, noiva, sit, docs: DOCS.map((_, i) => i < feitos), celebrante: 'Pároco', tipo: 'Celebração do Matrimônio (sem missa)', civil: 'Não', telNoivo: '14900000001', telNoiva: '14900000002', ensaio: '', obs: '' }, extra);
 const lista = [
-  c('2026-11-14', '17:00', LOCAIS[0], 'André (exemplo)', 'Beatriz (exemplo)', 'Realizado', 9),
-  c('2026-12-19', '17:00', LOCAIS[0], 'Carlos (exemplo)', 'Daniela (exemplo)', 'Pronto', 9, { ensaio: '2026-12-17T20:00' }),
+  c('2026-11-14', '17:00', LOCAIS[0], 'André (exemplo)', 'Beatriz (exemplo)', 'Realizado', 7),
+  c('2026-12-19', '17:00', LOCAIS[0], 'Carlos (exemplo)', 'Daniela (exemplo)', 'Pronto', 6, { ensaio: '2026-12-17T20:00' }),
   c('2027-01-23', '10:30', LOCAIS[1], 'Eduardo (exemplo)', 'Fernanda (exemplo)', 'Documentação', 4, { celebrante: 'Diácono', obs: 'Noiva é de outra paróquia: pedir transferência.' }),
   c('2027-05-08', '17:00', LOCAIS[0], 'Gustavo (exemplo)', 'Helena (exemplo)', 'Documentação', 2, { civil: 'Sim' }),
   c('2027-09-11', '16:00', LOCAIS[2], 'Igor (exemplo)', 'Júlia (exemplo)', 'Reservado', 0),
   c('2027-12-18', '18:00', LOCAIS[0], 'Lucas (exemplo)', 'Mariana (exemplo)', 'Pré-reserva', 0, { celebrante: 'A definir' }),
 ];
 const $ = id => document.getElementById(id);
+$('tituloPainel').textContent = TITULO_PAINEL; $('tituloSecao').textContent = TITULO_SECAO; $('tituloTabela').textContent = TITULO_TABELA; $('aviso').textContent = AVISO;
+document.title = 'MODELO — ' + TITULO_PAINEL;
 const dia = t => { const [a, m, d] = t.split('-').map(Number); return new Date(a, m - 1, d); };
 const br = t => dia(t).toLocaleDateString('pt-BR');
 const faltam = t => Math.round((dia(t) - HOJE) / 86400000);
 const esc = s => String(s || '').replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
-const necessarios = x => DOCS.map((n, i) => ({ n, i })).filter(d => x.civil === 'Sim' || !d.n.startsWith('Certidão do cartório'));
+const necessarios = x => DOCS.map((n, i) => ({ n, i })).filter(d => d.i !== DEPOIS || x.sit === 'Realizado');
 const progresso = x => { const nec = necessarios(x); return { ok: nec.filter(d => x.docs[d.i]).length, total: nec.length }; };
 const atrasado = x => { const p = progresso(x), f = faltam(x.data); return f >= 0 && f <= 60 && p.ok < p.total && x.sit !== 'Cancelado'; };
 const lembrete = (x, quem) => 'https://wa.me/55' + x[quem === 'noiva' ? 'telNoiva' : 'telNoivo'].replace(/\D/g, '') + '?text=' + encodeURIComponent('Olá! Aqui é da Secretaria da Paróquia Sagrado Coração de Jesus. Sobre o casamento de ' + br(x.data) + ' às ' + x.hora + ': ' + (necessarios(x).some(d => !x.docs[d.i]) ? 'ainda faltam: ' + necessarios(x).filter(d => !x.docs[d.i]).map(d => d.n).join('; ') + '.' : 'está tudo certo com os documentos.'));
@@ -172,6 +207,29 @@ function desenhar() {
       <td><div class="acoes"><button class="mini" onclick="abrir(${i})">📋 Ficha</button><a class="btn mini" style="text-decoration:none;font-size:13px;padding:4px 9px" href="${lembrete(x, 'noiva')}" onclick="alert('No painel real, abre o WhatsApp com o lembrete já escrito. Nada é enviado sozinho.');return false">💬 Lembrar</a></div></td></tr>`;
   }
   $('corpo').innerHTML = html || '<tr><td colspan="6">Nenhum casamento encontrado.</td></tr>';
+  desenharTabela();
+}
+
+function desenharTabela() {
+  const valor = {
+    dia: x => x.data.slice(8),
+    semana: x => dia(x.data).toLocaleDateString('pt-BR', { weekday: 'long' }),
+    hora: x => x.hora,
+    noivos: x => x.noivo + ' e ' + x.noiva,
+    local: x => x.local,
+    celebrante: x => x.celebrante,
+    situacao: x => x.sit,
+    observacao: x => x.obs,
+  };
+  const n = COLUNAS_TABELA.length;
+  $('cabTabela').innerHTML = COLUNAS_TABELA.map(([nome]) => `<th>${esc(nome)}</th>`).join('');
+  let mes = '', html = '';
+  for (const x of lista.filter(x => x.sit !== 'Cancelado' && faltam(x.data) >= 0).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))) {
+    const m = dia(x.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    if (m !== mes) { mes = m; html += `<tr class="mes"><td colspan="${n}">${m}</td></tr>`; }
+    html += '<tr>' + COLUNAS_TABELA.map(([, campo]) => `<td${campo === 'dia' ? ' class="dia"' : ''}>${esc(valor[campo](x))}</td>`).join('') + '</tr>';
+  }
+  $('corpoTabela').innerHTML = html || `<tr><td colspan="${n}">Nenhum casamento marcado.</td></tr>`;
 }
 
 window.abrir = i => {
@@ -197,7 +255,8 @@ function conferir() {
   if (choque) avisos.push(['erro', `⛔ Já há casamento neste local às ${choque.hora}. Escolha outro horário.`]);
   if (local === LOCAIS[0]) (MISSAS[dia(data).getDay()] || []).filter(h => Math.abs(min(h) - min(hora)) < 90).forEach(h => avisos.push(['atencao', `⚠️ Muito perto da missa das ${h} na Matriz.`]));
   if (faltam(data) < 0) avisos.push(['erro', '⛔ Essa data já passou.']);
-  else if (faltam(data) < 365) avisos.push(['atencao', '⚠️ Menos de 1 ano de antecedência: conferir o curso de noivos com a secretaria.']);
+  else if (faltam(data) < 183) avisos.push(['atencao', '⚠️ Menos de 6 meses: é o prazo mínimo da secretaria para entregar os documentos.']);
+  else if (faltam(data) < 365) avisos.push(['atencao', '⚠️ Menos de 1 ano: conferir o Curso de Noivos com a secretaria.']);
   if (!avisos.length) avisos.push(['ok', '✅ Data e horário livres.']);
   box.innerHTML = avisos.map(([t, m]) => `<div class="alerta ${t}">${m}</div>`).join('');
   return !avisos.some(a => a[0] === 'erro');
@@ -214,12 +273,13 @@ f.onsubmit = e => {
 $('colunas').innerHTML = [['A', 'Data'], ['B', 'Horário'], ['C', 'Local'], ['D', 'Celebrante'], ['E', 'Noivo'], ['F', 'WhatsApp do noivo'], ['G', 'Noiva'], ['H', 'WhatsApp da noiva'], ['I', 'Tipo (com ou sem missa)'], ['J', 'Efeito civil'], ['K', 'Ensaio'], ['L', 'Situação'], ['M', 'Documentos entregues'], ['N', 'Observação'], ['O', 'Cadastrado por', 'o painel'], ['P', 'Atualizado em', 'o painel']].map(([l, n, q]) => `<tr><td>${l}</td><td>${n}</td><td>${q || 'secretaria, pelo painel'}</td></tr>`).join('');
 
 function mostrar(q) {
-  ['agenda', 'novo', 'planilha'].forEach(s => { $(s).hidden = s !== q; });
-  [['bAgenda', 'agenda'], ['bNovo', 'novo'], ['bPlanilha', 'planilha']].forEach(([b, s]) => $(b).classList.toggle('ativa', s === q));
+  ['agenda', 'tabela', 'novo', 'planilha'].forEach(s => { $(s).hidden = s !== q; });
+  [['bAgenda', 'agenda'], ['bTabela', 'tabela'], ['bNovo', 'novo'], ['bPlanilha', 'planilha']].forEach(([b, s]) => $(b).classList.toggle('ativa', s === q));
 }
-$('bAgenda').onclick = () => mostrar('agenda'); $('bNovo').onclick = () => mostrar('novo'); $('bPlanilha').onclick = () => mostrar('planilha');
+$('bAgenda').onclick = () => mostrar('agenda'); $('bNovo').onclick = () => mostrar('novo'); $('bTabela').onclick = () => mostrar('tabela'); $('bPlanilha').onclick = () => mostrar('planilha');
 ['busca', 'fLocal', 'fSit', 'fPer'].forEach(i => $(i).addEventListener('input', desenhar));
 desenhar();
+if (location.hash === '#tabela') mostrar('tabela');
 </script>
 </body>
 </html>
