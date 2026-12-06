@@ -53,6 +53,7 @@ button.btn-ajuda{width:22px;height:22px;flex-shrink:0;padding:0;border:1.5px sol
 button.btn-ajuda:hover,button.btn-ajuda[aria-expanded="true"]{background:var(--vinho);color:#fff}
 .ajuda-texto{background:#faf7f0;border-left:3px solid var(--dourado);border-radius:4px;padding:8px 10px;margin-bottom:12px;font-size:14px;line-height:1.4;color:#444}
 .ajuda-texto p{margin:0 0 4px}.ajuda-texto p:last-child{margin-bottom:0}.ajuda-texto .exemplo{color:var(--vinho);font-style:italic}
+button.lapis{margin-left:6px;padding:1px 5px;font-weight:400}
 .titulo-tabela{text-align:center;color:var(--texto);margin:6px 0 10px;text-transform:uppercase;font-size:16px}
 .rolar{overflow-x:auto}
 table.quadro{border:2px solid #333}
@@ -88,6 +89,7 @@ table.quadro th,table.quadro td{-webkit-print-color-adjust:exact;print-color-adj
       <p><strong>Quadros do topo:</strong> casamentos nos próximos 30 dias, com documento atrasado, pré-reservas a confirmar e total marcado em 2027.</p>
       <p><strong>Para achar um casamento:</strong> digite o nome do noivo ou da noiva, ou escolha o local, a situação e o período (<em>Próximos</em>, <em>Já passaram</em> ou <em>Todos</em>).</p>
       <p><strong>📋 Ficha:</strong> mostra os dados do casal. É nela que se muda a situação e se marcam os documentos entregues.</p>
+      <p><strong>✏️ Editar:</strong> corrige data, horário, local, celebrante, nomes, telefones e o que mais precisar.</p>
       <p><strong>💬 Lembrar:</strong> no painel de verdade, abre o WhatsApp da noiva com a mensagem já escrita, dizendo o que falta. Nada é enviado sozinho.</p>
       <p><strong>⚠️ em Documentos:</strong> faltam 60 dias ou menos para o casamento e ainda há documento pendente.</p>
       <p><strong>Situações:</strong> <em>Pré-reserva</em> (data pedida, a confirmar) · <em>Reservado</em> (data confirmada) · <em>Documentação</em> (juntando os papéis) · <em>Pronto</em> (tudo entregue) · <em>Realizado</em> (já aconteceu) · <em>Cancelado</em> (sai da tabela).</p>
@@ -108,7 +110,7 @@ table.quadro th,table.quadro td{-webkit-print-color-adjust:exact;print-color-adj
     <div id="ajudaTabela" class="ajuda-texto no-print" hidden>
       <p><strong>O que é esta aba:</strong> os próximos casamentos em linhas, separados por mês, prontos para imprimir.</p>
       <p><strong>O que aparece:</strong> do dia de hoje em diante. Casamentos cancelados e os que já passaram ficam de fora. Pré-reservas aparecem: confira a coluna <em>Situação</em>.</p>
-      <p><strong>Como atualizar:</strong> não se escreve direto na tabela. Ela se monta sozinha com o que é cadastrado em <em>Novo casamento</em> e na <em>Ficha</em>.</p>
+      <p><strong>Como corrigir:</strong> toque no <em>✏️</em> da linha, mude o que precisar e salve. A tabela se monta de novo sozinha. O lápis não sai no papel.</p>
       <p><strong>🖨️ Imprimir tabela:</strong> sai só o título e a tabela. Para salvar em PDF, escolha <em>Salvar como PDF</em> na janela de impressão.</p>
       <p><strong>Cuidado:</strong> a folha tem o nome dos noivos. Entregue só a quem precisa.</p>
     </div>
@@ -126,8 +128,11 @@ table.quadro th,table.quadro td{-webkit-print-color-adjust:exact;print-color-adj
       <p><strong>2. Noivos:</strong> os dois nomes são obrigatórios; o WhatsApp é opcional.</p>
       <p><strong>3. Celebração:</strong> com ou sem missa, efeito civil, ensaio, situação e observação.</p>
       <p><strong>4. Salvar:</strong> neste modelo nada é gravado de verdade. Ao recarregar a página, o cadastro some.</p>
+      <p><strong>Para corrigir um casamento já marcado:</strong> toque em <em>✏️ Editar</em> na Agenda, na Tabela ou na Ficha. Os dados voltam para este formulário. <em>Cancelar edição</em> sai sem mudar nada.</p>
+      <p><strong>Desmarcar:</strong> edite e escolha a situação <em>Cancelado</em>.</p>
       <p class="exemplo">Campos com * são obrigatórios.</p>
     </div>
+    <div id="faixaEdicao" class="alerta atencao" style="margin:0 0 12px" hidden></div>
     <form id="form">
       <div class="caixa"><h3>1. Data e local</h3>
         <div class="grade">
@@ -155,7 +160,8 @@ table.quadro th,table.quadro td{-webkit-print-color-adjust:exact;print-color-adj
         </div>
         <label style="margin-top:10px">Observação<textarea name="obs" rows="2"></textarea></label>
       </div>
-      <button class="principal" type="submit">💾 Salvar (no modelo)</button>
+      <button class="principal" type="submit" id="btnSalvar">💾 Salvar (no modelo)</button>
+      <button type="button" id="btnDesistir" hidden>✖ Cancelar edição</button>
     </form>
   </section>
 
@@ -243,7 +249,7 @@ function desenhar() {
       <td>${x.local}<span class="sub">${x.celebrante}</span></td>
       <td><span class="selo ${classe(x.sit)}">${x.sit}</span></td>
       <td><div class="barra"><i style="width:${100 * p.ok / p.total}%"></i></div><span class="${atrasado(x) ? 'atraso' : 'sub'}">${p.ok} de ${p.total}${atrasado(x) ? ' ⚠️' : ''}</span></td>
-      <td><div class="acoes"><button class="mini" onclick="abrir(${i})">📋 Ficha</button><a class="btn mini" style="text-decoration:none;font-size:13px;padding:4px 9px" href="${lembrete(x, 'noiva')}" onclick="alert('No painel real, abre o WhatsApp com o lembrete já escrito. Nada é enviado sozinho.');return false">💬 Lembrar</a></div></td></tr>`;
+      <td><div class="acoes"><button class="mini" onclick="abrir(${i})">📋 Ficha</button><button class="mini" onclick="editar(${i})">✏️ Editar</button><a class="btn mini" style="text-decoration:none;font-size:13px;padding:4px 9px" href="${lembrete(x, 'noiva')}" onclick="alert('No painel real, abre o WhatsApp com o lembrete já escrito. Nada é enviado sozinho.');return false">💬 Lembrar</a></div></td></tr>`;
   }
   $('corpo').innerHTML = html || '<tr><td colspan="6">Nenhum casamento encontrado.</td></tr>';
   desenharTabela();
@@ -266,7 +272,8 @@ function desenharTabela() {
   for (const x of lista.filter(x => x.sit !== 'Cancelado' && faltam(x.data) >= 0).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))) {
     const m = dia(x.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
     if (m !== mes) { mes = m; html += `<tr class="mes"><td colspan="${n}">${m}</td></tr>`; }
-    html += '<tr>' + COLUNAS_TABELA.map(([, campo]) => `<td${campo === 'dia' ? ' class="dia"' : ''}>${esc(valor[campo](x))}</td>`).join('') + '</tr>';
+    const lapis = `<button type="button" class="mini lapis no-print" onclick="editar(${lista.indexOf(x)})" title="Editar" aria-label="Editar ${esc(x.noivo)} e ${esc(x.noiva)}">✏️</button>`;
+    html += '<tr>' + COLUNAS_TABELA.map(([, campo], k) => `<td${campo === 'dia' ? ' class="dia"' : ''}>${esc(valor[campo](x))}${k === 0 ? lapis : ''}</td>`).join('') + '</tr>';
   }
   $('corpoTabela').innerHTML = html || `<tr><td colspan="${n}">Nenhum casamento marcado.</td></tr>`;
 }
@@ -278,6 +285,7 @@ window.abrir = i => {
     <div class="linha-ajuda no-print"><button type="button" class="btn-ajuda" data-ajuda="ajudaFicha" aria-expanded="false" aria-controls="ajudaFicha" aria-label="Como usar a ficha">?</button><span>Toque no <strong>?</strong> para ver como usar a ficha.</span></div>
     <div id="ajudaFicha" class="ajuda-texto no-print" hidden>
       <p><strong>Para atualizar:</strong> escolha a <em>Situação</em>, marque os documentos entregues e toque em <em>Salvar e fechar</em>. Tocar fora da ficha fecha sem salvar.</p>
+      <p><strong>✏️ Editar dados:</strong> guarda o que foi marcado e abre o formulário para corrigir data, nomes e o restante.</p>
       <p><strong>Prazo:</strong> o casal deve procurar a secretaria com no mínimo <strong>6 meses</strong> de antecedência. A certidão de batismo vale se emitida no máximo 6 meses antes do casamento.</p>
       <p><strong>Testemunhas:</strong> duas assinam a ata (podem ser dois casais). Os pais nunca podem ser testemunhas.</p>
       <p><strong>Padrinhos:</strong> no máximo 6 casais de cada lado. Os que não são testemunhas não assinam a ata e ficam nos bancos.</p>
@@ -287,9 +295,11 @@ window.abrir = i => {
     <label>Situação<select id="fichaSit">${SITUACOES.map(s => `<option ${s === x.sit ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
     <h3 style="color:var(--vinho)">Documentos e etapas</h3>
     <div class="checks">${necessarios(x).map(dc => `<label><input type="checkbox" data-i="${dc.i}" ${x.docs[dc.i] ? 'checked' : ''}> ${dc.n}</label>`).join('')}</div>
-    <p style="margin-bottom:0"><button class="principal" id="fechar">Salvar e fechar</button></p>`;
+    <p style="margin-bottom:0"><button class="principal" id="fechar">Salvar e fechar</button> <button id="fichaEditar">✏️ Editar dados</button></p>`;
   $('fundo').hidden = false;
-  $('fechar').onclick = () => { x.sit = $('fichaSit').value; $('ficha').querySelectorAll('input[data-i]').forEach(el => { x.docs[el.dataset.i] = el.checked; }); $('fundo').hidden = true; desenhar(); };
+  const guardar = () => { x.sit = $('fichaSit').value; $('ficha').querySelectorAll('input[data-i]').forEach(el => { x.docs[el.dataset.i] = el.checked; }); $('fundo').hidden = true; desenhar(); };
+  $('fechar').onclick = guardar;
+  $('fichaEditar').onclick = () => { guardar(); editar(i); };
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('.btn-ajuda');
@@ -300,28 +310,62 @@ document.addEventListener('click', e => {
 });
 $('fundo').onclick = e => { if (e.target === $('fundo')) $('fundo').hidden = true; };
 
+let editando = null, voltarPara = 'agenda';
+const CAMPOS = ['data', 'hora', 'local', 'celebrante', 'noivo', 'noiva', 'telNoivo', 'telNoiva', 'tipo', 'civil', 'ensaio', 'sit', 'obs'];
+function situacoesDoFormulario(itens) { f.sit.length = 0; opcoes(f.sit, itens); }
+function sairDaEdicao() {
+  editando = null;
+  f.reset();
+  situacoesDoFormulario(SITUACOES.slice(0, 4));
+  $('conferencia').innerHTML = '';
+  $('faixaEdicao').hidden = $('btnDesistir').hidden = true;
+  $('btnSalvar').textContent = '💾 Salvar (no modelo)';
+}
+window.editar = i => {
+  const aberta = ['agenda', 'tabela'].find(s => !$(s).hidden) || voltarPara;
+  sairDaEdicao();
+  voltarPara = aberta;
+  editando = lista[i];
+  situacoesDoFormulario(SITUACOES);
+  CAMPOS.forEach(n => { f[n].value = editando[n] || ''; });
+  $('faixaEdicao').textContent = '✏️ Editando o casamento de ' + editando.noivo + ' e ' + editando.noiva + ' (' + br(editando.data) + ').';
+  $('faixaEdicao').hidden = $('btnDesistir').hidden = false;
+  $('btnSalvar').textContent = '💾 Salvar alterações (no modelo)';
+  mostrar('novo');
+  conferir();
+  window.scrollTo(0, 0);
+};
+$('btnDesistir').onclick = () => { sairDaEdicao(); mostrar(voltarPara); };
+
 function conferir() {
   const data = f.data.value, hora = f.hora.value, local = f.local.value, box = $('conferencia');
   if (!data || !hora) { box.innerHTML = ''; return true; }
   const min = h => h.split(':')[0] * 60 + +h.split(':')[1];
   const avisos = [];
-  const choque = lista.find(x => x.sit !== 'Cancelado' && x.data === data && x.local === local && Math.abs(min(x.hora) - min(hora)) < 90);
+  const cancelado = f.sit.value === 'Cancelado', mesmaData = editando && editando.data === data;
+  const choque = !cancelado && lista.find(x => x !== editando && x.sit !== 'Cancelado' && x.data === data && x.local === local && Math.abs(min(x.hora) - min(hora)) < 90);
   if (choque) avisos.push(['erro', `⛔ Já há casamento neste local às ${choque.hora}. Escolha outro horário.`]);
-  if (local === LOCAIS[0]) (MISSAS[dia(data).getDay()] || []).filter(h => Math.abs(min(h) - min(hora)) < 90).forEach(h => avisos.push(['atencao', `⚠️ Muito perto da missa das ${h} na Matriz.`]));
-  if (faltam(data) < 0) avisos.push(['erro', '⛔ Essa data já passou.']);
+  if (!cancelado && local === LOCAIS[0]) (MISSAS[dia(data).getDay()] || []).filter(h => Math.abs(min(h) - min(hora)) < 90).forEach(h => avisos.push(['atencao', `⚠️ Muito perto da missa das ${h} na Matriz.`]));
+  if (mesmaData || cancelado) { /* data já marcada: nada a avisar */ }
+  else if (faltam(data) < 0) avisos.push(['erro', '⛔ Essa data já passou.']);
   else if (faltam(data) < 183) avisos.push(['atencao', '⚠️ Menos de 6 meses: é o prazo mínimo da secretaria para entregar os documentos.']);
   else if (faltam(data) < 365) avisos.push(['atencao', '⚠️ Menos de 1 ano: conferir o Curso de Noivos com a secretaria.']);
   if (!avisos.length) avisos.push(['ok', '✅ Data e horário livres.']);
   box.innerHTML = avisos.map(([t, m]) => `<div class="alerta ${t}">${m}</div>`).join('');
   return !avisos.some(a => a[0] === 'erro');
 }
-['data', 'hora', 'local'].forEach(n => f[n].addEventListener('change', conferir));
+['data', 'hora', 'local', 'sit'].forEach(n => f[n].addEventListener('change', conferir));
 f.onsubmit = e => {
   e.preventDefault();
   if (!conferir()) return;
   const v = Object.fromEntries(new FormData(f));
-  lista.push(c(v.data, v.hora, v.local, v.noivo, v.noiva, v.sit, 0, { celebrante: v.celebrante, tipo: v.tipo, civil: v.civil, ensaio: v.ensaio, obs: v.obs, telNoivo: v.telNoivo, telNoiva: v.telNoiva }));
-  f.reset(); $('conferencia').innerHTML = ''; $('fPer').value = 'proximos'; mostrar('agenda'); desenhar();
+  const eraEdicao = !!editando;
+  if (editando) Object.assign(editando, v);
+  else lista.push(c(v.data, v.hora, v.local, v.noivo, v.noiva, v.sit, 0, { celebrante: v.celebrante, tipo: v.tipo, civil: v.civil, ensaio: v.ensaio, obs: v.obs, telNoivo: v.telNoivo, telNoiva: v.telNoiva }));
+  const destino = eraEdicao ? voltarPara : 'agenda';
+  sairDaEdicao();
+  if (!eraEdicao) $('fPer').value = 'proximos';
+  mostrar(destino); desenhar();
 };
 
 $('colunas').innerHTML = [['A', 'Data'], ['B', 'Horário'], ['C', 'Local'], ['D', 'Celebrante'], ['E', 'Noivo'], ['F', 'WhatsApp do noivo'], ['G', 'Noiva'], ['H', 'WhatsApp da noiva'], ['I', 'Tipo (com ou sem missa)'], ['J', 'Efeito civil'], ['K', 'Ensaio'], ['L', 'Situação'], ['M', 'Documentos entregues'], ['N', 'Observação'], ['O', 'Cadastrado por', 'o painel'], ['P', 'Atualizado em', 'o painel']].map(([l, n, q]) => `<tr><td>${l}</td><td>${n}</td><td>${q || 'secretaria, pelo painel'}</td></tr>`).join('');
@@ -330,7 +374,7 @@ function mostrar(q) {
   ['agenda', 'tabela', 'novo', 'planilha'].forEach(s => { $(s).hidden = s !== q; });
   [['bAgenda', 'agenda'], ['bTabela', 'tabela'], ['bNovo', 'novo'], ['bPlanilha', 'planilha']].forEach(([b, s]) => $(b).classList.toggle('ativa', s === q));
 }
-$('bAgenda').onclick = () => mostrar('agenda'); $('bNovo').onclick = () => mostrar('novo'); $('bTabela').onclick = () => mostrar('tabela'); $('bPlanilha').onclick = () => mostrar('planilha');
+[['bAgenda', 'agenda'], ['bTabela', 'tabela'], ['bNovo', 'novo'], ['bPlanilha', 'planilha']].forEach(([b, s]) => { $(b).onclick = () => { if (editando) sairDaEdicao(); mostrar(s); }; });
 ['busca', 'fLocal', 'fSit', 'fPer'].forEach(i => $(i).addEventListener('input', desenhar));
 desenhar();
 if (location.hash === '#tabela') mostrar('tabela');
