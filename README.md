@@ -1,24 +1,33 @@
 # Pastoral Familiar — Paróquia Sagrado Coração de Jesus (Marília/SP)
 
-Este repositório guarda, por enquanto, só o **modelo** do painel de casamentos.
+Painel de casamentos da Pastoral Familiar.
 
 ## O que há aqui
 
 | Arquivo | Para que serve |
 |---|---|
-| `index.html` | Modelo clicável do painel: Agenda, Tabela para imprimir, Novo casamento, Ficha e colunas da planilha |
+| `painel.html`, `painel.js`, `estilo.css` | **Painel de verdade:** login com Google e gravação em planilha privada |
+| `index.html` | Modelo com nomes fictícios, que **não grava nada** |
 | `brasao.png` | Brasão da paróquia |
 
-O modelo usa **nomes fictícios** e **não grava nada**: ao recarregar a página, tudo volta ao começo.
-Para ver, abra o `index.html` no navegador.
+## Painel de verdade
+
+- Planilha: `Pastoral_Familiar_Casamentos`, no Drive da paróquia. Ela é privada.
+- Na primeira entrada da conta principal, o painel cria as abas `Casamentos` e `Acesso_Painel`.
+- Para liberar uma pessoa: compartilhe a planilha com ela como **Editor** e escreva o e-mail na aba `Acesso_Painel`.
+- Para retirar: ponha `Não` na coluna `Ativo` **e** remova o compartilhamento. É o compartilhamento que protege os dados.
+- Não mude os títulos da 1ª linha da aba `Casamentos`: o painel deixa de ler e gravar, para não trocar os dados de coluna.
+- Não há botão de excluir. Para desmarcar, use a situação `Cancelado`.
+- Textos, colunas e listas do painel de verdade ficam no começo do `painel.js`.
+- Ao mudar `painel.js` ou `estilo.css`, aumente o número em `?v=1` no `painel.html`.
 
 ## Instruções dentro da página
 
-Cada aba e a ficha têm um **?** que mostra como usar. Para corrigir um texto, procure no `index.html` por `ajudaAgenda`, `ajudaTabela`, `ajudaNovo`, `ajudaPlanilha` ou `ajudaFicha`.
+Cada aba e a ficha têm um **?** que mostra como usar. No modelo, procure no `index.html` por `ajudaAgenda`, `ajudaTabela`, `ajudaNovo`, `ajudaPlanilha` ou `ajudaFicha`.
 
-## Antes de virar painel de verdade
+## Ainda a confirmar com a Pastoral
 
-1. Definir quem cuida da agenda de casamentos e quais contas Google podem ver e cadastrar.
+1. Quem cuida da agenda de casamentos e quais contas Google podem ver e cadastrar.
 2. Confirmar o prazo: 6 meses (documentos) e 1 ano (Curso de Noivos).
 3. Decidir se a taxa do casamento será controlada.
 4. Informar os nomes dos celebrantes.
@@ -26,9 +35,9 @@ Cada aba e a ficha têm um **?** que mostra como usar. Para corrigir um texto, p
 ## Cuidado com os dados
 
 Nomes, telefones e documentos de noivos **nunca** vão para este repositório.
-No painel de verdade eles ficam em uma planilha privada, aberta só com login das contas autorizadas.
+No painel de verdade eles ficam só na planilha privada, aberta com login das contas autorizadas.
 
-## Como trocar o título, as colunas e as listas
+## Como trocar o título, as colunas e as listas do modelo
 
 Tudo isso está **provisório** e pode ser corrigido quando chegarem o modelo antigo ou as sugestões.
 

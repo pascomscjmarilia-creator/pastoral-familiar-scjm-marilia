@@ -1,0 +1,70 @@
+:root{--vinho:#7a1f2b;--vinho-escuro:#591622;--dourado:#c9a24a;--cinza:#f4f1ec;--borda:#ddd6cb;--texto:#2b2420;--suave:#6f655c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--cinza);color:var(--texto);font-size:15px}
+.aviso-modelo{background:#fff3c4;border-bottom:2px solid var(--dourado);padding:7px 16px;text-align:center;font-size:13px}
+header{background:var(--vinho);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px;object-fit:contain}header h1{font-size:19px;margin:0}
+main{max-width:1060px;margin:0 auto;padding:14px}
+.abas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+button,.btn{font:inherit;border:1px solid var(--borda);background:#fff;color:var(--texto);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--vinho)}button:disabled{opacity:.45;cursor:default}
+button.ativa,button.principal{background:var(--vinho);border-color:var(--vinho);color:#fff}
+button.mini{padding:4px 9px;font-size:13px}
+h2{color:var(--vinho);font-size:20px;margin:4px 0 10px}
+.cartoes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.cartao{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:10px 12px}
+.cartao b{display:block;font-size:26px;color:var(--vinho);line-height:1.1}.cartao span{font-size:13px;color:var(--suave)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--borda);border-radius:8px;background:#fff;color:var(--texto)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--borda)}
+th{background:var(--vinho);color:#fff;text-align:left;padding:8px;font-size:13px}
+td{padding:8px;border-top:1px solid var(--borda);vertical-align:middle}
+tr.mes td{background:#efe9df;font-weight:700;color:var(--vinho-escuro)}
+tr.proximo td{background:#fff8d6}
+.sub{display:block;font-size:12px;color:var(--suave)}
+.selo{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-Pre{background:#fdeccb;color:#7a4d00}.s-Reservado{background:#dbe8fb;color:#17457f}.s-Documentacao{background:#f1e2f5;color:#5e2a6e}
+.s-Pronto{background:#d9f0dc;color:#1c5c2a}.s-Realizado{background:#e5e5e5;color:#555}.s-Cancelado{background:#f8d7d7;color:#8a1c1c}
+.barra{width:90px;height:7px;background:#eee;border-radius:5px;overflow:hidden;margin-bottom:3px}.barra i{display:block;height:100%;background:#2e8b47}
+.atraso{color:#a52020;font-weight:600}
+.acoes{display:flex;gap:5px;flex-wrap:wrap}
+.caixa{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:14px;margin-bottom:12px}
+.caixa h3{margin:0 0 10px;color:var(--vinho);font-size:16px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--suave)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px}
+.checks label{flex-direction:row;align-items:center;color:var(--texto);font-size:14px}
+.alerta{border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
+.alerta.erro{background:#fbe0e0;color:#8a1c1c}.alerta.atencao{background:#fff3c4;color:#6b4a00}.alerta.ok{background:#def2e0;color:#1c5c2a}
+.fundo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 10px;overflow:auto}
+.ficha{background:#fff;border-radius:12px;max-width:720px;width:100%;padding:18px}
+.ficha h2{margin-top:0}.dados{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 16px;margin-bottom:12px}
+.dados div{font-size:14px}.dados small{display:block;color:var(--suave)}
+.linha-ajuda{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;color:var(--suave)}
+button.btn-ajuda{width:22px;height:22px;flex-shrink:0;padding:0;border:1.5px solid var(--vinho);border-radius:50%;background:#fff;color:var(--vinho);font-size:13px;font-weight:700;line-height:1}
+button.btn-ajuda:hover,button.btn-ajuda[aria-expanded="true"]{background:var(--vinho);color:#fff}
+.ajuda-texto{background:#faf7f0;border-left:3px solid var(--dourado);border-radius:4px;padding:8px 10px;margin-bottom:12px;font-size:14px;line-height:1.4;color:#444}
+.ajuda-texto p{margin:0 0 4px}.ajuda-texto p:last-child{margin-bottom:0}.ajuda-texto .exemplo{color:var(--vinho);font-style:italic}
+button.lapis{margin-left:6px;padding:1px 5px;font-weight:400}
+.titulo-tabela{text-align:center;color:var(--texto);margin:6px 0 10px;text-transform:uppercase;font-size:16px}
+.rolar{overflow-x:auto}
+table.quadro{border:2px solid #333}
+table.quadro th,table.quadro td{border:1px solid #888}
+table.quadro th{background:#3a3a3a;color:#fff;text-align:center;text-transform:uppercase}
+table.quadro tr.mes td{background:#6a6a6a;color:#fff;text-align:center;text-transform:uppercase}
+table.quadro td.dia{background:#d9d9d9;font-weight:700;text-align:center;font-size:17px}
+table.quadro th,table.quadro td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media screen and (max-width:720px){
+ .cartoes{grid-template-columns:repeat(2,1fr)}
+ #agenda table,#agenda tbody,#agenda tr,#agenda td{display:block;width:100%}#agenda thead{display:none}
+ #agenda tr{border-top:6px solid var(--cinza)}#agenda tr.mes{border:0}#agenda td{border:0;padding:4px 10px}
+}
+@media print{.no-print,.userbox,#status,#avisoLinhas,header,.abas,.filtros,.acoes,.cartoes,#agenda th:last-child,#agenda td:last-child,h2{display:none!important}body{background:#fff;font-size:12px}}
+header{flex-wrap:wrap}
+.userbox{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px}
+.entrada{max-width:420px;margin:50px auto;text-align:center;background:#fff;border:1px solid var(--borda);border-radius:12px;padding:24px}
+.entrada button{font-weight:600;padding:10px 20px}
+.barra-topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;font-size:13px}
+#status,#avisoLinhas{margin:0 0 12px}
+a.btn{text-decoration:none;display:inline-block}a.btn.mini{padding:4px 9px;font-size:13px}
+.ficha h3{color:var(--vinho)}
