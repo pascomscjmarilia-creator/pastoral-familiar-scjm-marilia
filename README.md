@@ -12,6 +12,10 @@ Este repositório guarda, por enquanto, só o **modelo** do painel de casamentos
 O modelo usa **nomes fictícios** e **não grava nada**: ao recarregar a página, tudo volta ao começo.
 Para ver, abra o `index.html` no navegador.
 
+## Instruções dentro da página
+
+Cada aba e a ficha têm um **?** que mostra como usar. Para corrigir um texto, procure no `index.html` por `ajudaAgenda`, `ajudaTabela`, `ajudaNovo`, `ajudaPlanilha` ou `ajudaFicha`.
+
 ## Antes de virar painel de verdade
 
 1. Definir quem cuida da agenda de casamentos e quais contas Google podem ver e cadastrar.

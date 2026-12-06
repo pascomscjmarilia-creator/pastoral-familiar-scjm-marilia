@@ -48,6 +48,11 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--suav
 .ficha{background:#fff;border-radius:12px;max-width:720px;width:100%;padding:18px}
 .ficha h2{margin-top:0}.dados{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 16px;margin-bottom:12px}
 .dados div{font-size:14px}.dados small{display:block;color:var(--suave)}
+.linha-ajuda{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;color:var(--suave)}
+button.btn-ajuda{width:22px;height:22px;flex-shrink:0;padding:0;border:1.5px solid var(--vinho);border-radius:50%;background:#fff;color:var(--vinho);font-size:13px;font-weight:700;line-height:1}
+button.btn-ajuda:hover,button.btn-ajuda[aria-expanded="true"]{background:var(--vinho);color:#fff}
+.ajuda-texto{background:#faf7f0;border-left:3px solid var(--dourado);border-radius:4px;padding:8px 10px;margin-bottom:12px;font-size:14px;line-height:1.4;color:#444}
+.ajuda-texto p{margin:0 0 4px}.ajuda-texto p:last-child{margin-bottom:0}.ajuda-texto .exemplo{color:var(--vinho);font-style:italic}
 .titulo-tabela{text-align:center;color:var(--texto);margin:6px 0 10px;text-transform:uppercase;font-size:16px}
 .rolar{overflow-x:auto}
 table.quadro{border:2px solid #333}
@@ -61,7 +66,7 @@ table.quadro th,table.quadro td{-webkit-print-color-adjust:exact;print-color-adj
  #agenda table,#agenda tbody,#agenda tr,#agenda td{display:block;width:100%}#agenda thead{display:none}
  #agenda tr{border-top:6px solid var(--cinza)}#agenda tr.mes{border:0}#agenda td{border:0;padding:4px 10px}
 }
-@media print{.aviso-modelo,header,.abas,.filtros,.acoes,.cartoes,#agenda th:last-child,#agenda td:last-child,h2{display:none!important}body{background:#fff;font-size:12px}}
+@media print{.no-print,.aviso-modelo,header,.abas,.filtros,.acoes,.cartoes,#agenda th:last-child,#agenda td:last-child,h2{display:none!important}body{background:#fff;font-size:12px}}
 </style>
 </head>
 <body>
@@ -77,6 +82,16 @@ table.quadro th,table.quadro td{-webkit-print-color-adjust:exact;print-color-adj
   </div>
 
   <section id="agenda">
+    <div class="linha-ajuda no-print"><button type="button" class="btn-ajuda" data-ajuda="ajudaAgenda" aria-expanded="false" aria-controls="ajudaAgenda" aria-label="Como funciona a aba Agenda">?</button><span>Toque no <strong>?</strong> para ver como funciona esta aba.</span></div>
+    <div id="ajudaAgenda" class="ajuda-texto no-print" hidden>
+      <p><strong>O que é esta aba:</strong> os casamentos marcados, separados por mês. O próximo aparece em <em>amarelo</em>.</p>
+      <p><strong>Quadros do topo:</strong> casamentos nos próximos 30 dias, com documento atrasado, pré-reservas a confirmar e total marcado em 2027.</p>
+      <p><strong>Para achar um casamento:</strong> digite o nome do noivo ou da noiva, ou escolha o local, a situação e o período (<em>Próximos</em>, <em>Já passaram</em> ou <em>Todos</em>).</p>
+      <p><strong>📋 Ficha:</strong> mostra os dados do casal. É nela que se muda a situação e se marcam os documentos entregues.</p>
+      <p><strong>💬 Lembrar:</strong> no painel de verdade, abre o WhatsApp da noiva com a mensagem já escrita, dizendo o que falta. Nada é enviado sozinho.</p>
+      <p><strong>⚠️ em Documentos:</strong> faltam 60 dias ou menos para o casamento e ainda há documento pendente.</p>
+      <p><strong>Situações:</strong> <em>Pré-reserva</em> (data pedida, a confirmar) · <em>Reservado</em> (data confirmada) · <em>Documentação</em> (juntando os papéis) · <em>Pronto</em> (tudo entregue) · <em>Realizado</em> (já aconteceu) · <em>Cancelado</em> (sai da tabela).</p>
+    </div>
     <div class="cartoes" id="cartoes"></div>
     <div class="filtros">
       <input id="busca" placeholder="Buscar noivo ou noiva...">
@@ -89,12 +104,30 @@ table.quadro th,table.quadro td{-webkit-print-color-adjust:exact;print-color-adj
   </section>
 
   <section id="tabela" hidden>
+    <div class="linha-ajuda no-print"><button type="button" class="btn-ajuda" data-ajuda="ajudaTabela" aria-expanded="false" aria-controls="ajudaTabela" aria-label="Como funciona a aba Tabela">?</button><span>Toque no <strong>?</strong> para ver como funciona esta aba.</span></div>
+    <div id="ajudaTabela" class="ajuda-texto no-print" hidden>
+      <p><strong>O que é esta aba:</strong> os próximos casamentos em linhas, separados por mês, prontos para imprimir.</p>
+      <p><strong>O que aparece:</strong> do dia de hoje em diante. Casamentos cancelados e os que já passaram ficam de fora. Pré-reservas aparecem: confira a coluna <em>Situação</em>.</p>
+      <p><strong>Como atualizar:</strong> não se escreve direto na tabela. Ela se monta sozinha com o que é cadastrado em <em>Novo casamento</em> e na <em>Ficha</em>.</p>
+      <p><strong>🖨️ Imprimir tabela:</strong> sai só o título e a tabela. Para salvar em PDF, escolha <em>Salvar como PDF</em> na janela de impressão.</p>
+      <p><strong>Cuidado:</strong> a folha tem o nome dos noivos. Entregue só a quem precisa.</p>
+    </div>
     <div class="filtros"><button onclick="window.print()">🖨️ Imprimir tabela</button></div>
     <h3 class="titulo-tabela" id="tituloTabela"></h3>
     <div class="rolar"><table class="quadro"><thead><tr id="cabTabela"></tr></thead><tbody id="corpoTabela"></tbody></table></div>
   </section>
 
   <section id="novo" hidden>
+    <div class="linha-ajuda no-print"><button type="button" class="btn-ajuda" data-ajuda="ajudaNovo" aria-expanded="false" aria-controls="ajudaNovo" aria-label="Como cadastrar um casamento">?</button><span>Toque no <strong>?</strong> para ver como cadastrar.</span></div>
+    <div id="ajudaNovo" class="ajuda-texto no-print" hidden>
+      <p><strong>1. Data e local:</strong> escolha o dia, o horário, o local e o celebrante. O painel confere sozinho:</p>
+      <p>⛔ <strong>não deixa salvar</strong> se a data já passou ou se há outro casamento no mesmo local com menos de 1h30 de diferença;</p>
+      <p>⚠️ <strong>só avisa</strong> se for perto de missa na Matriz (horários de exemplo), se faltarem menos de 6 meses (prazo dos documentos) ou menos de 1 ano (Curso de Noivos).</p>
+      <p><strong>2. Noivos:</strong> os dois nomes são obrigatórios; o WhatsApp é opcional.</p>
+      <p><strong>3. Celebração:</strong> com ou sem missa, efeito civil, ensaio, situação e observação.</p>
+      <p><strong>4. Salvar:</strong> neste modelo nada é gravado de verdade. Ao recarregar a página, o cadastro some.</p>
+      <p class="exemplo">Campos com * são obrigatórios.</p>
+    </div>
     <form id="form">
       <div class="caixa"><h3>1. Data e local</h3>
         <div class="grade">
@@ -127,6 +160,12 @@ table.quadro th,table.quadro td{-webkit-print-color-adjust:exact;print-color-adj
   </section>
 
   <section id="planilha" hidden>
+    <div class="linha-ajuda no-print"><button type="button" class="btn-ajuda" data-ajuda="ajudaPlanilha" aria-expanded="false" aria-controls="ajudaPlanilha" aria-label="Para que serve a aba Como fica na planilha">?</button><span>Toque no <strong>?</strong> para ver para que serve esta aba.</span></div>
+    <div id="ajudaPlanilha" class="ajuda-texto no-print" hidden>
+      <p><strong>O que é esta aba:</strong> mostra as colunas que a planilha teria quando o painel passar a gravar de verdade. Cada casamento seria uma linha.</p>
+      <p><strong>Hoje:</strong> a planilha ainda não existe; é só para analisar se falta ou sobra alguma informação.</p>
+      <p><strong>Privacidade:</strong> nomes, telefones e documentos ficariam só na planilha privada, com login das contas autorizadas.</p>
+    </div>
     <div class="caixa"><h3>Aba "Casamentos" — uma linha por casamento</h3>
       <table><thead><tr><th>Coluna</th><th>Nome</th><th>Quem preenche</th></tr></thead><tbody id="colunas"></tbody></table>
       <div class="alerta atencao">A planilha teria nomes e telefones: ficaria <strong>privada</strong>, aberta só para as contas da secretaria e do padre, com login do Google como na Escala Datashow.</div>
@@ -236,6 +275,14 @@ window.abrir = i => {
   const x = lista[i];
   const d = (t, v) => `<div><small>${t}</small>${esc(v) || '—'}</div>`;
   $('ficha').innerHTML = `<h2>${esc(x.noivo)} e ${esc(x.noiva)}</h2>
+    <div class="linha-ajuda no-print"><button type="button" class="btn-ajuda" data-ajuda="ajudaFicha" aria-expanded="false" aria-controls="ajudaFicha" aria-label="Como usar a ficha">?</button><span>Toque no <strong>?</strong> para ver como usar a ficha.</span></div>
+    <div id="ajudaFicha" class="ajuda-texto no-print" hidden>
+      <p><strong>Para atualizar:</strong> escolha a <em>Situação</em>, marque os documentos entregues e toque em <em>Salvar e fechar</em>. Tocar fora da ficha fecha sem salvar.</p>
+      <p><strong>Prazo:</strong> o casal deve procurar a secretaria com no mínimo <strong>6 meses</strong> de antecedência. A certidão de batismo vale se emitida no máximo 6 meses antes do casamento.</p>
+      <p><strong>Testemunhas:</strong> duas assinam a ata (podem ser dois casais). Os pais nunca podem ser testemunhas.</p>
+      <p><strong>Padrinhos:</strong> no máximo 6 casais de cada lado. Os que não são testemunhas não assinam a ata e ficam nos bancos.</p>
+      <p><strong>Depois da cerimônia:</strong> com a situação <em>Realizado</em>, salve e abra a ficha de novo: aparece a certidão de casamento civil, para anexar ao processo religioso.</p>
+    </div>
     <div class="dados">${d('Data e hora', br(x.data) + ' às ' + x.hora)}${d('Local', x.local)}${d('Celebrante', x.celebrante)}${d('Tipo', x.tipo)}${d('Efeito civil', x.civil)}${d('Ensaio', x.ensaio ? new Date(x.ensaio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')}${d('WhatsApp do noivo', x.telNoivo)}${d('WhatsApp da noiva', x.telNoiva)}${d('Observação', x.obs)}</div>
     <label>Situação<select id="fichaSit">${SITUACOES.map(s => `<option ${s === x.sit ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
     <h3 style="color:var(--vinho)">Documentos e etapas</h3>
@@ -244,6 +291,13 @@ window.abrir = i => {
   $('fundo').hidden = false;
   $('fechar').onclick = () => { x.sit = $('fichaSit').value; $('ficha').querySelectorAll('input[data-i]').forEach(el => { x.docs[el.dataset.i] = el.checked; }); $('fundo').hidden = true; desenhar(); };
 };
+document.addEventListener('click', e => {
+  const b = e.target.closest('.btn-ajuda');
+  if (!b) return;
+  const caixa = $(b.dataset.ajuda);
+  caixa.hidden = !caixa.hidden;
+  b.setAttribute('aria-expanded', String(!caixa.hidden));
+});
 $('fundo').onclick = e => { if (e.target === $('fundo')) $('fundo').hidden = true; };
 
 function conferir() {
