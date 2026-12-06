@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>MODELO — Pastoral Familiar · Casamentos</title>
+<style>
+:root{--vinho:#7a1f2b;--vinho-escuro:#591622;--dourado:#c9a24a;--cinza:#f4f1ec;--borda:#ddd6cb;--texto:#2b2420;--suave:#6f655c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--cinza);color:var(--texto);font-size:15px}
+.aviso-modelo{background:#fff3c4;border-bottom:2px solid var(--dourado);padding:7px 16px;text-align:center;font-size:13px}
+header{background:var(--vinho);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px;object-fit:contain}header h1{font-size:19px;margin:0}
+main{max-width:1060px;margin:0 auto;padding:14px}
+.abas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+button,.btn{font:inherit;border:1px solid var(--borda);background:#fff;color:var(--texto);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--vinho)}button:disabled{opacity:.45;cursor:default}
+button.ativa,button.principal{background:var(--vinho);border-color:var(--vinho);color:#fff}
+button.mini{padding:4px 9px;font-size:13px}
+h2{color:var(--vinho);font-size:20px;margin:4px 0 10px}
+.cartoes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.cartao{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:10px 12px}
+.cartao b{display:block;font-size:26px;color:var(--vinho);line-height:1.1}.cartao span{font-size:13px;color:var(--suave)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--borda);border-radius:8px;background:#fff;color:var(--texto)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--borda)}
+th{background:var(--vinho);color:#fff;text-align:left;padding:8px;font-size:13px}
+td{padding:8px;border-top:1px solid var(--borda);vertical-align:middle}
+tr.mes td{background:#efe9df;font-weight:700;color:var(--vinho-escuro)}
+tr.proximo td{background:#fff8d6}
+.sub{display:block;font-size:12px;color:var(--suave)}
+.selo{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-Pre{background:#fdeccb;color:#7a4d00}.s-Reservado{background:#dbe8fb;color:#17457f}.s-Documentacao{background:#f1e2f5;color:#5e2a6e}
+.s-Pronto{background:#d9f0dc;color:#1c5c2a}.s-Realizado{background:#e5e5e5;color:#555}.s-Cancelado{background:#f8d7d7;color:#8a1c1c}
+.barra{width:90px;height:7px;background:#eee;border-radius:5px;overflow:hidden;margin-bottom:3px}.barra i{display:block;height:100%;background:#2e8b47}
+.atraso{color:#a52020;font-weight:600}
+.acoes{display:flex;gap:5px;flex-wrap:wrap}
+.caixa{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:14px;margin-bottom:12px}
+.caixa h3{margin:0 0 10px;color:var(--vinho);font-size:16px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--suave)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px}
+.checks label{flex-direction:row;align-items:center;color:var(--texto);font-size:14px}
+.alerta{border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
+.alerta.erro{background:#fbe0e0;color:#8a1c1c}.alerta.atencao{background:#fff3c4;color:#6b4a00}.alerta.ok{background:#def2e0;color:#1c5c2a}
+.fundo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px 10px;overflow:auto}
+.ficha{background:#fff;border-radius:12px;max-width:720px;width:100%;padding:18px}
+.ficha h2{margin-top:0}.dados{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 16px;margin-bottom:12px}
+.dados div{font-size:14px}.dados small{display:block;color:var(--suave)}
+@media(max-width:720px){
+ .cartoes{grid-template-columns:repeat(2,1fr)}
+ table,tbody,tr,td{display:block;width:100%}thead{display:none}
+ tr{border-top:6px solid var(--cinza)}tr.mes{border:0}td{border:0;padding:4px 10px}
+}
+@media print{.aviso-modelo,header,.abas,.filtros,.acoes,.cartoes,th:last-child,td:last-child{display:none!important}body{background:#fff;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="aviso-modelo"><strong>MODELO PARA ANÁLISE</strong> — nome da pastoral a confirmar; nomes de pessoas fictícios. Nada é gravado em planilha; ao recarregar a página, tudo volta ao começo.</div>
+<header><img src="brasao.png" alt=""><h1>Pastoral Familiar — Casamentos</h1></header>
+<main>
+  <h2>💍 Casamentos programados</h2>
+  <div class="abas">
+    <button id="bAgenda" class="ativa">📅 Agenda</button>
+    <button id="bNovo">➕ Novo casamento</button>
+    <button id="bPlanilha">📄 Como fica na planilha</button>
+  </div>
+
+  <section id="agenda">
+    <div class="cartoes" id="cartoes"></div>
+    <div class="filtros">
+      <input id="busca" placeholder="Buscar noivo ou noiva...">
+      <select id="fLocal"><option value="">Todos os locais</option></select>
+      <select id="fSit"><option value="">Todas as situações</option></select>
+      <select id="fPer"><option value="proximos">Próximos</option><option value="passados">Já passaram</option><option value="todos">Todos</option></select>
+      <button onclick="window.print()">🖨️ Imprimir agenda</button>
+    </div>
+    <table><thead><tr><th>Data e hora</th><th>Noivos</th><th>Local e celebrante</th><th>Situação</th><th>Documentos</th><th>Ações</th></tr></thead><tbody id="corpo"></tbody></table>
+  </section>
+
+  <section id="novo" hidden>
+    <form id="form">
+      <div class="caixa"><h3>1. Data e local</h3>
+        <div class="grade">
+          <label>Dia *<input type="date" name="data" required></label>
+          <label>Horário *<input type="time" name="hora" required></label>
+          <label>Local *<select name="local" required></select></label>
+          <label>Celebrante<select name="celebrante"></select></label>
+        </div>
+        <div id="conferencia"></div>
+      </div>
+      <div class="caixa"><h3>2. Noivos</h3>
+        <div class="grade">
+          <label>Nome do noivo *<input name="noivo" required></label>
+          <label>WhatsApp do noivo<input name="telNoivo" inputmode="tel" placeholder="(14) 90000-0000"></label>
+          <label>Nome da noiva *<input name="noiva" required></label>
+          <label>WhatsApp da noiva<input name="telNoiva" inputmode="tel" placeholder="(14) 90000-0000"></label>
+        </div>
+      </div>
+      <div class="caixa"><h3>3. Celebração</h3>
+        <div class="grade">
+          <label>Tipo<select name="tipo"><option>Celebração do Matrimônio (sem missa)</option><option>Missa com Matrimônio</option></select></label>
+          <label>Casamento religioso com efeito civil?<select name="civil"><option>Não</option><option>Sim</option></select></label>
+          <label>Ensaio (dia e hora)<input type="datetime-local" name="ensaio"></label>
+          <label>Situação<select name="sit"></select></label>
+        </div>
+        <label style="margin-top:10px">Observação<textarea name="obs" rows="2"></textarea></label>
+      </div>
+      <button class="principal" type="submit">💾 Salvar (no modelo)</button>
+    </form>
+  </section>
+
+  <section id="planilha" hidden>
+    <div class="caixa"><h3>Aba "Casamentos" — uma linha por casamento</h3>
+      <table><thead><tr><th>Coluna</th><th>Nome</th><th>Quem preenche</th></tr></thead><tbody id="colunas"></tbody></table>
+      <div class="alerta atencao">A planilha teria nomes e telefones: ficaria <strong>privada</strong>, aberta só para as contas da secretaria e do padre, com login do Google como na Escala Datashow.</div>
+    </div>
+  </section>
+</main>
+<div id="fundo" class="fundo" hidden><div class="ficha" id="ficha"></div></div>
+
+<script>
+const HOJE = new Date(2026, 11, 5);
+const LOCAIS = ['Igreja Matriz', 'Capela N. S. de Nazaré', 'Comunidade Santo Expedito'];
+const CELEBRANTES = ['A definir', 'Pároco', 'Vigário', 'Diácono', 'Padre convidado'];
+const SITUACOES = ['Pré-reserva', 'Reservado', 'Documentação', 'Pronto', 'Realizado', 'Cancelado'];
+const DOCS = ['Certidão de batismo atualizada — noivo', 'Certidão de batismo atualizada — noiva', 'RG e CPF dos dois', 'Comprovante de residência', 'Certificado do curso de noivos', 'Entrevista com o padre (processo)', 'Proclamas publicados', 'Certidão do cartório (civil)', 'Nomes dos padrinhos'];
+const MISSAS = { 6: ['19:30'], 0: ['10:00', '19:00'] }; // só exemplo para a conferência
+const classe = s => 's-' + s.replace('Pré-reserva', 'Pre').replace('Documentação', 'Documentacao');
+const c = (data, hora, local, noivo, noiva, sit, feitos, extra) => Object.assign({ data, hora, local, noivo, noiva, sit, docs: DOCS.map((_, i) => i < feitos), celebrante: 'Pároco', tipo: 'Celebração do Matrimônio (sem missa)', civil: 'Não', telNoivo: '14900000001', telNoiva: '14900000002', ensaio: '', obs: '' }, extra);
+const lista = [
+  c('2026-11-14', '17:00', LOCAIS[0], 'André (exemplo)', 'Beatriz (exemplo)', 'Realizado', 9),
+  c('2026-12-19', '17:00', LOCAIS[0], 'Carlos (exemplo)', 'Daniela (exemplo)', 'Pronto', 9, { ensaio: '2026-12-17T20:00' }),
+  c('2027-01-23', '10:30', LOCAIS[1], 'Eduardo (exemplo)', 'Fernanda (exemplo)', 'Documentação', 4, { celebrante: 'Diácono', obs: 'Noiva é de outra paróquia: pedir transferência.' }),
+  c('2027-05-08', '17:00', LOCAIS[0], 'Gustavo (exemplo)', 'Helena (exemplo)', 'Documentação', 2, { civil: 'Sim' }),
+  c('2027-09-11', '16:00', LOCAIS[2], 'Igor (exemplo)', 'Júlia (exemplo)', 'Reservado', 0),
+  c('2027-12-18', '18:00', LOCAIS[0], 'Lucas (exemplo)', 'Mariana (exemplo)', 'Pré-reserva', 0, { celebrante: 'A definir' }),
+];
+const $ = id => document.getElementById(id);
+const dia = t => { const [a, m, d] = t.split('-').map(Number); return new Date(a, m - 1, d); };
+const br = t => dia(t).toLocaleDateString('pt-BR');
+const faltam = t => Math.round((dia(t) - HOJE) / 86400000);
+const esc = s => String(s || '').replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+const necessarios = x => DOCS.map((n, i) => ({ n, i })).filter(d => x.civil === 'Sim' || !d.n.startsWith('Certidão do cartório'));
+const progresso = x => { const nec = necessarios(x); return { ok: nec.filter(d => x.docs[d.i]).length, total: nec.length }; };
+const atrasado = x => { const p = progresso(x), f = faltam(x.data); return f >= 0 && f <= 60 && p.ok < p.total && x.sit !== 'Cancelado'; };
+const lembrete = (x, quem) => 'https://wa.me/55' + x[quem === 'noiva' ? 'telNoiva' : 'telNoivo'].replace(/\D/g, '') + '?text=' + encodeURIComponent('Olá! Aqui é da Secretaria da Paróquia Sagrado Coração de Jesus. Sobre o casamento de ' + br(x.data) + ' às ' + x.hora + ': ' + (necessarios(x).some(d => !x.docs[d.i]) ? 'ainda faltam: ' + necessarios(x).filter(d => !x.docs[d.i]).map(d => d.n).join('; ') + '.' : 'está tudo certo com os documentos.'));
+
+function opcoes(sel, itens) { itens.forEach(v => sel.add(new Option(v, v))); }
+opcoes($('fLocal'), LOCAIS); opcoes($('fSit'), SITUACOES);
+const f = $('form');
+opcoes(f.local, LOCAIS); opcoes(f.celebrante, CELEBRANTES); opcoes(f.sit, SITUACOES.slice(0, 4));
+
+function desenhar() {
+  const ativos = lista.filter(x => x.sit !== 'Cancelado' && faltam(x.data) >= 0);
+  $('cartoes').innerHTML = [[ativos.filter(x => faltam(x.data) <= 30).length, 'nos próximos 30 dias'], [ativos.filter(atrasado).length, 'com documento atrasado'], [ativos.filter(x => x.sit === 'Pré-reserva').length, 'pré-reservas a confirmar'], [lista.filter(x => x.data.startsWith('2027') && x.sit !== 'Cancelado').length, 'marcados em 2027']].map(([n, t]) => `<div class="cartao"><b>${n}</b><span>${t}</span></div>`).join('');
+  const q = $('busca').value.toLowerCase(), per = $('fPer').value;
+  const itens = lista.filter(x => (!q || (x.noivo + ' ' + x.noiva).toLowerCase().includes(q)) && (!$('fLocal').value || x.local === $('fLocal').value) && (!$('fSit').value || x.sit === $('fSit').value) && (per === 'todos' || (per === 'proximos') === (faltam(x.data) >= 0))).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+  const proximo = itens.find(x => faltam(x.data) >= 0 && x.sit !== 'Cancelado');
+  let mes = '', html = '';
+  for (const x of itens) {
+    const m = dia(x.data).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    if (m !== mes) { mes = m; html += `<tr class="mes"><td colspan="6">${m[0].toUpperCase() + m.slice(1)}</td></tr>`; }
+    const p = progresso(x), fl = faltam(x.data), i = lista.indexOf(x);
+    html += `<tr class="${x === proximo ? 'proximo' : ''}">
+      <td><strong>${br(x.data)}</strong> ${x.hora}<span class="sub">${dia(x.data).toLocaleDateString('pt-BR', { weekday: 'long' })}${fl > 0 ? ' · faltam ' + fl + ' dias' : fl === 0 ? ' · HOJE' : ''}</span></td>
+      <td>${esc(x.noivo)}<br>${esc(x.noiva)}</td>
+      <td>${x.local}<span class="sub">${x.celebrante}</span></td>
+      <td><span class="selo ${classe(x.sit)}">${x.sit}</span></td>
+      <td><div class="barra"><i style="width:${100 * p.ok / p.total}%"></i></div><span class="${atrasado(x) ? 'atraso' : 'sub'}">${p.ok} de ${p.total}${atrasado(x) ? ' ⚠️' : ''}</span></td>
+      <td><div class="acoes"><button class="mini" onclick="abrir(${i})">📋 Ficha</button><a class="btn mini" style="text-decoration:none;font-size:13px;padding:4px 9px" href="${lembrete(x, 'noiva')}" onclick="alert('No painel real, abre o WhatsApp com o lembrete já escrito. Nada é enviado sozinho.');return false">💬 Lembrar</a></div></td></tr>`;
+  }
+  $('corpo').innerHTML = html || '<tr><td colspan="6">Nenhum casamento encontrado.</td></tr>';
+}
+
+window.abrir = i => {
+  const x = lista[i];
+  const d = (t, v) => `<div><small>${t}</small>${esc(v) || '—'}</div>`;
+  $('ficha').innerHTML = `<h2>${esc(x.noivo)} e ${esc(x.noiva)}</h2>
+    <div class="dados">${d('Data e hora', br(x.data) + ' às ' + x.hora)}${d('Local', x.local)}${d('Celebrante', x.celebrante)}${d('Tipo', x.tipo)}${d('Efeito civil', x.civil)}${d('Ensaio', x.ensaio ? new Date(x.ensaio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')}${d('WhatsApp do noivo', x.telNoivo)}${d('WhatsApp da noiva', x.telNoiva)}${d('Observação', x.obs)}</div>
+    <label>Situação<select id="fichaSit">${SITUACOES.map(s => `<option ${s === x.sit ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+    <h3 style="color:var(--vinho)">Documentos e etapas</h3>
+    <div class="checks">${necessarios(x).map(dc => `<label><input type="checkbox" data-i="${dc.i}" ${x.docs[dc.i] ? 'checked' : ''}> ${dc.n}</label>`).join('')}</div>
+    <p style="margin-bottom:0"><button class="principal" id="fechar">Salvar e fechar</button></p>`;
+  $('fundo').hidden = false;
+  $('fechar').onclick = () => { x.sit = $('fichaSit').value; $('ficha').querySelectorAll('input[data-i]').forEach(el => { x.docs[el.dataset.i] = el.checked; }); $('fundo').hidden = true; desenhar(); };
+};
+$('fundo').onclick = e => { if (e.target === $('fundo')) $('fundo').hidden = true; };
+
+function conferir() {
+  const data = f.data.value, hora = f.hora.value, local = f.local.value, box = $('conferencia');
+  if (!data || !hora) { box.innerHTML = ''; return true; }
+  const min = h => h.split(':')[0] * 60 + +h.split(':')[1];
+  const avisos = [];
+  const choque = lista.find(x => x.sit !== 'Cancelado' && x.data === data && x.local === local && Math.abs(min(x.hora) - min(hora)) < 90);
+  if (choque) avisos.push(['erro', `⛔ Já há casamento neste local às ${choque.hora}. Escolha outro horário.`]);
+  if (local === LOCAIS[0]) (MISSAS[dia(data).getDay()] || []).filter(h => Math.abs(min(h) - min(hora)) < 90).forEach(h => avisos.push(['atencao', `⚠️ Muito perto da missa das ${h} na Matriz.`]));
+  if (faltam(data) < 0) avisos.push(['erro', '⛔ Essa data já passou.']);
+  else if (faltam(data) < 365) avisos.push(['atencao', '⚠️ Menos de 1 ano de antecedência: conferir o curso de noivos com a secretaria.']);
+  if (!avisos.length) avisos.push(['ok', '✅ Data e horário livres.']);
+  box.innerHTML = avisos.map(([t, m]) => `<div class="alerta ${t}">${m}</div>`).join('');
+  return !avisos.some(a => a[0] === 'erro');
+}
+['data', 'hora', 'local'].forEach(n => f[n].addEventListener('change', conferir));
+f.onsubmit = e => {
+  e.preventDefault();
+  if (!conferir()) return;
+  const v = Object.fromEntries(new FormData(f));
+  lista.push(c(v.data, v.hora, v.local, v.noivo, v.noiva, v.sit, 0, { celebrante: v.celebrante, tipo: v.tipo, civil: v.civil, ensaio: v.ensaio, obs: v.obs, telNoivo: v.telNoivo, telNoiva: v.telNoiva }));
+  f.reset(); $('conferencia').innerHTML = ''; $('fPer').value = 'proximos'; mostrar('agenda'); desenhar();
+};
+
+$('colunas').innerHTML = [['A', 'Data'], ['B', 'Horário'], ['C', 'Local'], ['D', 'Celebrante'], ['E', 'Noivo'], ['F', 'WhatsApp do noivo'], ['G', 'Noiva'], ['H', 'WhatsApp da noiva'], ['I', 'Tipo (com ou sem missa)'], ['J', 'Efeito civil'], ['K', 'Ensaio'], ['L', 'Situação'], ['M', 'Documentos entregues'], ['N', 'Observação'], ['O', 'Cadastrado por', 'o painel'], ['P', 'Atualizado em', 'o painel']].map(([l, n, q]) => `<tr><td>${l}</td><td>${n}</td><td>${q || 'secretaria, pelo painel'}</td></tr>`).join('');
+
+function mostrar(q) {
+  ['agenda', 'novo', 'planilha'].forEach(s => { $(s).hidden = s !== q; });
+  [['bAgenda', 'agenda'], ['bNovo', 'novo'], ['bPlanilha', 'planilha']].forEach(([b, s]) => $(b).classList.toggle('ativa', s === q));
+}
+$('bAgenda').onclick = () => mostrar('agenda'); $('bNovo').onclick = () => mostrar('novo'); $('bPlanilha').onclick = () => mostrar('planilha');
+['busca', 'fLocal', 'fSit', 'fPer'].forEach(i => $(i).addEventListener('input', desenhar));
+desenhar();
+</script>
+</body>
+</html>
