@@ -18,7 +18,14 @@ const COLUNAS_TABELA = [
   ['Celebrante', 'celebrante'],
   ['Situação', 'situacao'],
 ];
-const LOCAIS = ['Igreja Matriz', 'Capela N. S. de Nazaré', 'Comunidade Santo Expedito'];
+const LOCAIS = ['Igreja Matriz', 'Capela N. S. de Nazaré', 'Comunidade Santo Expedito', 'Outra Paróquia'];
+const LOCAL_FORA = 'Outra Paróquia'; // casamento fora daqui: não disputa horário nem segue as datas bloqueadas
+// Dias em que não se marca casamento: ['dia/mês/ano', 'motivo'].
+const DATAS_BLOQUEADAS = [
+  ['05/03/2027', '24 horas para o Senhor'],
+  ['06/03/2027', '24 horas para o Senhor'],
+  ['27/03/2027', 'Vigília Pascal'],
+];
 // Os nomes dos padres são cadastrados no próprio painel (aba Celebrantes), não aqui.
 const FUNCOES = ['Pároco', 'Vigário', 'Diácono', 'Padre convidado'];
 const TIPOS = ['Celebração do Matrimônio (sem missa)', 'Missa com Matrimônio'];
@@ -375,7 +382,14 @@ function abrirFicha(k) {
   const guardar = async () => {
     const n = marcado();
     if (!mudou(n)) return true;
-    const reativando = x.sit === 'Cancelado' && n.sit !== 'Cancelado' && acharChoque(x.data, x.hora, x.local, k);
+    const voltando = x.sit === 'Cancelado' && n.sit !== 'Cancelado';
+    const bloqueio = voltando && acharBloqueio(x.data, x.local);
+    if (bloqueio) {
+      $('fichaErro').textContent = avisoBloqueio(bloqueio) + ' Mude a data em "Editar dados" antes de reativar.';
+      $('fichaErro').hidden = false;
+      return false;
+    }
+    const reativando = voltando && acharChoque(x.data, x.hora, x.local, k);
     if (reativando) {
       $('fichaErro').textContent = '⛔ Já há casamento neste local às ' + reativando.hora + '. Mude o horário em "Editar dados" antes de reativar.';
       $('fichaErro').hidden = false;
@@ -460,13 +474,19 @@ function editar(k) {
 }
 
 const minutos = h => h.split(':')[0] * 60 + +h.split(':')[1];
-const acharChoque = (data, hora, local, ignorar) => lista.find(x => chave(x) !== ignorar && x.sit !== 'Cancelado' && x.data === data && x.local === local && x.hora && hora && Math.abs(minutos(x.hora) - minutos(hora)) < 90);
+const acharChoque = (data, hora, local, ignorar) => local !== LOCAL_FORA && lista.find(x => chave(x) !== ignorar && x.sit !== 'Cancelado' && x.data === data && x.local === local && x.hora && hora && Math.abs(minutos(x.hora) - minutos(hora)) < 90);
+const acharBloqueio = (data, local) => local !== LOCAL_FORA && DATAS_BLOQUEADAS.find(([d]) => lerData(d) === data);
+const avisoBloqueio = b => `⛔ Nesta data não se marca casamento: ${b[1]}.`;
 
 function conferir() {
   const data = f().data.value, hora = f().hora.value, local = f().local.value, box = $('conferencia');
   if (!data || !hora) { box.innerHTML = ''; return true; }
   const cancelado = f().sit.value === 'Cancelado', mesmaData = editando && editando.data === data;
   const avisos = [];
+  // quem já estava marcado nesse dia e local continua podendo ser editado
+  const jaEstava = mesmaData && editando.local === local && editando.sit !== 'Cancelado';
+  const bloqueio = !cancelado && !jaEstava && acharBloqueio(data, local);
+  if (bloqueio) avisos.push(['erro', avisoBloqueio(bloqueio)]);
   const choque = !cancelado && acharChoque(data, hora, local, editando && chave(editando));
   if (choque) avisos.push(['erro', `⛔ Já há casamento neste local às ${choque.hora}. Escolha outro horário.`]);
   if (!cancelado) (((MISSAS[local] || {})[dia(data).getDay()]) || []).filter(h => Math.abs(minutos(h) - minutos(hora)) < 90).forEach(h => avisos.push(['atencao', `⚠️ Muito perto da missa das ${h} neste local.`]));
